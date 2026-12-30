@@ -24,26 +24,37 @@ h1{font-size:27px;line-height:1.15;margin:8px 0 5px;letter-spacing:-.04em}h2{fon
 .sub{color:var(--muted);font-size:13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}
 .hero{background:linear-gradient(145deg,#20333d,#17232c);padding:20px}
 .xp{font-size:34px;font-weight:700;letter-spacing:-.04em;color:var(--gold);margin:7px 0}
-.progress{height:7px;border-radius:10px;background:#34434c;overflow:hidden}.progress span{display:block;height:100%;background:var(--gold);border-radius:10px}
+.progress{height:7px;border-radius:10px;background:#34434c;overflow:hidden}.progress span{display:block;height:100%;background:var(--gold);border-radius:10px;transition:width .25s ease}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}
-.stat{background:#253640;border-radius:12px;padding:12px}.stat b{display:block;font-size:23px;margin-top:2px}.stat small{color:var(--muted);font-size:11px;letter-spacing:.08em}
+.stat{background:#253640;border:1px solid transparent;border-radius:12px;padding:12px;text-align:left;color:var(--text);width:100%;transition:border-color .15s,background .15s}
+.stat:hover,.stat:focus-visible{border-color:var(--gold);background:#293c47;outline:none}
+.stat b{display:block;font-size:24px;margin:2px 0 1px;letter-spacing:-.03em}
+.stat small{color:var(--muted);font-size:11px;letter-spacing:.08em}
+.stat .lvl-badge{display:inline-block;margin-top:5px;font-size:10px;font-weight:700;color:var(--gold);background:#333022;border:1px solid #594f2d;padding:2px 6px;border-radius:20px}
 .section-head{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 8px}
 .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:11px;font-size:13px}
 .btn.primary{background:var(--gold);border-color:var(--gold);color:#18212a;font-weight:700}.btn.ghost{background:transparent}
+.btn.sm{padding:5px 9px;font-size:12px;border-radius:8px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:var(--panel);border:1px solid var(--line);padding:15px;border-radius:14px;min-height:100px}.tile .ico{font-size:20px;margin-bottom:9px}.tile p{font-size:12px;color:var(--muted);margin:4px 0 0}
 .item{padding:13px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0;padding-bottom:0}.item:first-child{padding-top:0}
-.tag{font-size:11px;color:var(--teal);background:#213c3c;padding:4px 8px;border-radius:20px}
+.tag{font-size:11px;color:var(--teal);background:#213c3c;padding:4px 8px;border-radius:20px;white-space:nowrap}
+.tag.gold{color:var(--gold);background:#333022}
 .empty{color:var(--muted);font-size:13px;padding:10px 0}
 nav{position:fixed;bottom:0;left:0;right:0;background:#111c24ed;backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}
 .navinner{display:grid;grid-template-columns:repeat(5,1fr);width:min(760px,100%);gap:3px}
 .navbtn{border:0;background:transparent;color:var(--muted);font-size:10px;padding:7px 2px;border-radius:10px}.navbtn span{display:block;font-size:18px;margin-bottom:2px}.navbtn.active{color:var(--gold);background:#26343c}
 .view{display:none}.view.active{display:block}
 label{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}input,select,textarea{width:100%;background:#101b23;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;outline:none}textarea{min-height:76px;resize:vertical}
-.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.formrow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .skillline{display:flex;align-items:center;gap:10px}.skillline .grow{flex:1;min-width:0}.mini{font-size:11px;color:var(--muted)}
 .check{width:18px;height:18px;accent-color:var(--gold)}
 hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .notice{font-size:12px;color:var(--muted);line-height:1.55}
+.preview-box{margin-top:12px;padding:11px 13px;border-radius:11px;background:#101b23;border:1px dashed var(--line);font-size:13px}
+.preview-box b{color:var(--gold)}
+.score-line{display:flex;align-items:baseline;gap:10px;margin:6px 0 4px}
+.score-line .big{font-size:38px;font-weight:700;letter-spacing:-.04em;color:var(--gold)}
+.score-line .of{color:var(--muted);font-size:14px}
 @media(min-width:600px){.app{padding-left:24px;padding-right:24px}.stats{gap:12px}.card{padding:19px}}
 </style>
 </head>
@@ -53,15 +64,41 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 
 <section class="view active" id="dashboard">
  <div class="card hero">
-  <div class="eyebrow">CHARACTER PROFILE</div><h1 id="profileName">My Profile</h1><div class="sub">Progress measured by demonstrated ability.</div>
-  <div class="xp" id="totalXp">0 XP</div><div class="row sub"><span id="levelText">Level 1</span><span id="nextText">0 / 500 XP</span></div>
+  <div class="eyebrow" id="rankLabel">CHARACTER PROFILE · INITIATE</div><h1 id="profileName">My Profile</h1><div class="sub">Progress measured by demonstrated ability.</div>
+  <div class="xp" id="totalXp">0 XP</div><div class="row sub"><span id="levelText">Level 1</span><span id="nextText">0 / 250 XP</span></div>
   <div class="progress" style="margin-top:8px"><span id="xpBar" style="width:0%"></span></div>
   <div class="stats" id="statCards"></div>
+  <div class="mini" style="margin-top:8px;text-align:center">Tap INT, STR, or END to log assessments</div>
  </div>
  <div class="section-head"><h2>Current focus</h2><button class="btn" onclick="go('milestones')">View all</button></div>
  <div class="card" id="focusList"></div>
  <div class="section-head"><h2>Recent achievements</h2><button class="btn" onclick="go('achievements')">History</button></div>
  <div class="card" id="recentList"></div>
+</section>
+
+<section class="view" id="attribute">
+ <div class="actions" style="margin-top:0;margin-bottom:10px"><button class="btn sm" onclick="go('dashboard')">← Back to Overview</button></div>
+ <div class="card hero" id="attrHero"></div>
+ <div class="actions"><button class="btn primary" onclick="openAssessmentForm()">+ Log assessment</button></div>
+ <div class="card" id="assessmentForm" style="display:none">
+  <h2 id="assessFormTitle">Log assessment</h2>
+  <label>Benchmark / Test</label>
+  <select id="assessType" onchange="renderAssessInputs()"></select>
+  <div id="assessDynamicFields"></div>
+  <div class="formrow">
+   <div><label>Evidence class</label><select id="assessClass"><option value="C">C · Personal standard</option><option value="B">B · Practical assessment</option><option value="A">A · Independent assessment</option><option value="S">S · Recognized standard</option></select></div>
+   <div><label>Source / Assessor</label><input id="assessSource" placeholder="e.g. Self, Gym, EF SET"></div>
+  </div>
+  <label>Notes (optional)</label>
+  <input id="assessNote" placeholder="Form notes, conditions, or link">
+  <div class="preview-box" id="assessPreview">Enter your result above to preview the score.</div>
+  <p class="notice" style="margin:10px 0 0">Logging an assessment updates your measured score and history. It does not award repeatable XP.</p>
+  <div class="actions"><button class="btn primary" onclick="saveAssessment()">Save assessment</button><button class="btn ghost" onclick="hideForm('assessmentForm')">Cancel</button></div>
+ </div>
+ <div class="section-head"><h2>Current benchmarks</h2></div>
+ <div class="card" id="attrBenchmarks"></div>
+ <div class="section-head"><h2>Assessment history</h2></div>
+ <div class="card" id="attrHistory"></div>
 </section>
 
 <section class="view" id="skills">
@@ -99,7 +136,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
  <div class="card"><h2>Profile</h2><label>Display name</label><input id="settingName" placeholder="My Profile"><div class="actions"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
  <div class="card" id="installCard" style="display:none"><h2>Install app</h2><p class="notice">Add Fieldnote to your home screen for full-screen offline access.</p><div class="actions"><button class="btn primary" onclick="installApp()">Install on device</button></div></div>
  <div class="card"><h2>Data & backup</h2><p class="notice">Your data is stored in this browser on this device. Export a backup regularly, especially before clearing browser data or changing phones.</p><div class="actions"><button class="btn primary" onclick="exportData()">Export backup</button><button class="btn" onclick="document.getElementById('importFile').click()">Import backup</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div></div>
- <div class="card"><h2>System principles</h2><p class="notice">XP rewards verified milestones. Attribute scores are separate from XP. A certificate, practical project and personal assessment should retain their evidence class. Reuse of evidence across skills does not automatically create multiple XP rewards.</p><hr><button class="btn ghost" onclick="resetData()" style="color:var(--red)">Reset all local data</button></div>
+ <div class="card"><h2>System principles</h2><p class="notice">XP rewards verified milestones using a growing level curve (250 XP for L2, +150 XP per level). Attribute scores (0–100) and humble levels (L1–L6) come strictly from logged assessments, never from XP. Inactivity never reduces your score.</p><hr><button class="btn ghost" onclick="resetData()" style="color:var(--red)">Reset all local data</button></div>
 </section>
 </div>
 <nav><div class="navinner">
@@ -111,11 +148,87 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 </div></nav>
 <script>
 const KEY='fieldnote_rpg_v1';
-const defaults={profile:'My Profile',xp:0,attributes:[{code:'INT',name:'Intelligence',score:null},{code:'STR',name:'Strength',score:null},{code:'END',name:'Endurance',score:null}],skills:[],milestones:[],achievements:[],transactions:[]};
+const defaults={
+ profile:'My Profile',
+ xp:0,
+ attributes:[
+  {code:'INT',name:'Intelligence',score:null},
+  {code:'STR',name:'Strength',score:null},
+  {code:'END',name:'Endurance',score:null}
+ ],
+ skills:[],
+ milestones:[],
+ achievements:[],
+ transactions:[],
+ assessments:[]
+};
 
-function cloneDefaults(){
- return JSON.parse(JSON.stringify(defaults));
-}
+const LEVEL_NAMES=['Unassessed','Foundation','Elementary','Intermediate','Advanced','Proficient','Expert'];
+
+const ATTR_CONFIG={
+ STR:{
+  code:'STR',
+  name:'Strength',
+  desc:'Measured by Big 3 estimated 1RM relative to bodyweight (Epley) and max clean pull-ups.',
+  types:[
+   {id:'big3',label:'Big 3 Strength Ratio (Bench, Squat, Deadlift)'},
+   {id:'pullups',label:'Pull-ups (max clean reps)'}
+  ]
+ },
+ END:{
+  code:'END',
+  name:'Endurance',
+  desc:'Balanced across aerobic (5 km), core (plank), and grip (dead hang) endurance.',
+  types:[
+   {id:'run5k',label:'5 km run time'},
+   {id:'plank',label:'Plank hold'},
+   {id:'deadhang',label:'Dead hang'}
+  ]
+ },
+ INT:{
+  code:'INT',
+  name:'Intelligence',
+  desc:'Average of your latest benchmark across reasoning, logic, language, and numerical domains.',
+  types:[
+   {id:'abstract',label:'Abstract / Fluid Reasoning'},
+   {id:'logical',label:'Logical / Critical Thinking'},
+   {id:'language',label:'English Reading / Language'},
+   {id:'numerical',label:'Numerical / Quantitative'}
+  ]
+ }
+};
+
+const ANCHORS={
+ big3Ratio:[[0.5,5],[1.0,10],[2.0,25],[3.0,45],[4.0,65],[5.0,82],[6.0,100]],
+ pullups:[[0,0],[1,15],[5,30],[10,50],[15,70],[20,85],[25,100]],
+ run5kDesc:[[2400,15],[1980,30],[1620,50],[1380,70],[1200,85],[1050,100]],
+ plank:[[0,0],[30,15],[60,30],[120,50],[180,70],[240,85],[300,100]],
+ deadhang:[[0,0],[15,15],[30,30],[60,50],[90,70],[120,85],[180,100]]
+};
+
+const INT_PRESETS={
+ 'manual':{label:'Manual score (0–100)',score:null},
+ 'cefr-a1':{label:'CEFR A1 (15)',score:15},
+ 'cefr-a2':{label:'CEFR A2 (30)',score:30},
+ 'cefr-b1':{label:'CEFR B1 (48)',score:48},
+ 'cefr-b2':{label:'CEFR B2 (65)',score:65},
+ 'cefr-c1':{label:'CEFR C1 (82)',score:82},
+ 'cefr-c2':{label:'CEFR C2 (95)',score:95},
+ 'ielts-4.5':{label:'IELTS 4.5 (28)',score:28},
+ 'ielts-5.0':{label:'IELTS 5.0 (35)',score:35},
+ 'ielts-5.5':{label:'IELTS 5.5 (44)',score:44},
+ 'ielts-6.0':{label:'IELTS 6.0 (52)',score:52},
+ 'ielts-6.5':{label:'IELTS 6.5 (60)',score:60},
+ 'ielts-7.0':{label:'IELTS 7.0 (70)',score:70},
+ 'ielts-7.5':{label:'IELTS 7.5 (78)',score:78},
+ 'ielts-8.0':{label:'IELTS 8.0 (86)',score:86},
+ 'ielts-8.5':{label:'IELTS 8.5 (93)',score:93},
+ 'ielts-9.0':{label:'IELTS 9.0 (98)',score:98}
+};
+
+let activeAttr='STR';
+
+function cloneDefaults(){return JSON.parse(JSON.stringify(defaults))}
 
 function makeId(){
  if(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function'){
@@ -142,6 +255,7 @@ function normalizeData(raw){
  base.milestones=Array.isArray(raw.milestones)?raw.milestones.filter(m=>m&&typeof m==='object'&&m.id&&m.name):[];
  base.achievements=Array.isArray(raw.achievements)?raw.achievements.filter(a=>a&&typeof a==='object'&&a.name):[];
  base.transactions=Array.isArray(raw.transactions)?raw.transactions.filter(t=>t&&typeof t==='object'&&t.milestoneId):[];
+ base.assessments=Array.isArray(raw.assessments)?raw.assessments.filter(x=>x&&typeof x==='object'&&x.id&&x.attr&&x.type):[];
  return base;
 }
 
@@ -163,19 +277,128 @@ function save(){
  render();
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function go(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.go===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='milestones')fillSkillSelect()}
+
+// Option B+ XP curve: 250 XP for L1→L2, +150 XP per subsequent level
+function xpForLevel(level){return 250+150*(Math.max(1,level)-1)}
+function levelInfo(xp){
+ let level=1, rem=Math.max(0,Math.floor(Number(xp)||0));
+ while(rem>=xpForLevel(level)){
+  rem-=xpForLevel(level);
+  level++;
+ }
+ const needed=xpForLevel(level);
+ return {level,current:rem,needed,pct:Math.min(100,(rem/needed)*100)};
+}
+function rankTitle(level){
+ if(level>=20)return 'Master';
+ if(level>=15)return 'Veteran';
+ if(level>=10)return 'Specialist';
+ if(level>=6)return 'Practitioner';
+ if(level>=3)return 'Apprentice';
+ return 'Initiate';
+}
+
+// Score (0–100) ↔ Humble Level (0–6)
+function tierForScore(score){
+ if(score===null||score===undefined||!Number.isFinite(Number(score)))return {level:0,label:LEVEL_NAMES[0]};
+ const s=Math.max(0,Math.min(100,Math.round(Number(score))));
+ if(s===0)return {level:0,label:LEVEL_NAMES[0]};
+ if(s<20)return {level:1,label:LEVEL_NAMES[1]};
+ if(s<35)return {level:2,label:LEVEL_NAMES[2]};
+ if(s<55)return {level:3,label:LEVEL_NAMES[3]};
+ if(s<75)return {level:4,label:LEVEL_NAMES[4]};
+ if(s<90)return {level:5,label:LEVEL_NAMES[5]};
+ return {level:6,label:LEVEL_NAMES[6]};
+}
+
+function interpAsc(val,anchors){
+ if(val<=anchors[0][0])return anchors[0][1];
+ for(let i=1;i<anchors.length;i++){
+  const [x0,y0]=anchors[i-1],[x1,y1]=anchors[i];
+  if(val<=x1){
+   const t=(val-x0)/(x1-x0);
+   return Math.round(y0+t*(y1-y0));
+  }
+ }
+ return anchors[anchors.length-1][1];
+}
+
+function interpDesc(val,anchors){
+ if(val>=anchors[0][0])return Math.max(1,Math.round(anchors[0][1]*(anchors[0][0]/val)));
+ for(let i=1;i<anchors.length;i++){
+  const [x0,y0]=anchors[i-1],[x1,y1]=anchors[i];
+  if(val>=x1){
+   const t=(x0-val)/(x0-x1);
+   return Math.round(y0+t*(y1-y0));
+  }
+ }
+ return anchors[anchors.length-1][1];
+}
+
+function epley(weight,reps){
+ const w=Number(weight)||0, r=Number(reps)||0;
+ if(w<=0||r<=0)return 0;
+ return r===1?w:w*(1+r/30);
+}
+
+function computeAttr(code){
+ const entries=data.assessments.filter(x=>x.attr===code);
+ const latestByType={};
+ let lastDate='';
+ let lastIso='';
+ entries.forEach(e=>{
+  const prev=latestByType[e.type];
+  if(!prev||(e.isoDate||'')>=(prev.isoDate||'')){
+   latestByType[e.type]=e;
+  }
+  if(!lastIso||(e.isoDate||'')>=lastIso){
+   lastIso=e.isoDate||'';
+   lastDate=e.date||'';
+  }
+ });
+ const vals=Object.values(latestByType).map(e=>Number(e.score)).filter(n=>Number.isFinite(n));
+ const score=vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):null;
+ const tier=tierForScore(score);
+ return {code,name:ATTR_CONFIG[code]?.name||code,score,level:tier.level,levelLabel:tier.label,latestByType,lastDate,lastIso};
+}
+
+function fmtTime(sec){
+ const s=Math.max(0,Math.round(sec));
+ const m=Math.floor(s/60), r=s%60;
+ return m+':'+String(r).padStart(2,'0');
+}
+
+function go(id){
+ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));
+ const navTarget=id==='attribute'?'dashboard':id;
+ document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.go===navTarget));
+ window.scrollTo({top:0,behavior:'smooth'});
+ if(id==='milestones')fillSkillSelect();
+}
+function openAttr(code){
+ activeAttr=code;
+ hideForm('assessmentForm');
+ renderAttrView();
+ go('attribute');
+}
 function showForm(id){document.getElementById(id).style.display='block';if(id==='milestoneForm')fillSkillSelect()}
 function hideForm(id){document.getElementById(id).style.display='none'}
-function levelFor(xp){return Math.floor(Math.max(0,xp)/500)+1}
+
 function render(){
- const level=levelFor(data.xp), progress=data.xp%500;
+ const info=levelInfo(data.xp);
  document.getElementById('profileName').textContent=data.profile;
+ document.getElementById('rankLabel').textContent='CHARACTER PROFILE · '+rankTitle(info.level).toUpperCase();
  document.getElementById('totalXp').textContent=data.xp.toLocaleString()+' XP';
- document.getElementById('levelPill').textContent='LEVEL '+level;
- document.getElementById('levelText').textContent='Level '+level;
- document.getElementById('nextText').textContent=progress+' / 500 XP';
- document.getElementById('xpBar').style.width=(progress/5)+'%';
- document.getElementById('statCards').innerHTML=data.attributes.map(a=>`<div class="stat"><small>${esc(a.code)}</small><b>${a.score==null?'—':esc(a.score)}</b><div class="mini">${esc(a.name)}</div></div>`).join('');
+ document.getElementById('levelPill').textContent='LEVEL '+info.level;
+ document.getElementById('levelText').textContent='Level '+info.level+' · '+rankTitle(info.level);
+ document.getElementById('nextText').textContent=info.current.toLocaleString()+' / '+info.needed.toLocaleString()+' XP';
+ document.getElementById('xpBar').style.width=info.pct.toFixed(1)+'%';
+
+ document.getElementById('statCards').innerHTML=data.attributes.map(a=>{
+  const c=computeAttr(a.code);
+  return `<button type="button" class="stat" onclick="openAttr('${esc(a.code)}')"><small>${esc(a.code)}</small><b>${c.score==null?'—':c.score}</b><div class="mini">${esc(a.name)}</div><span class="lvl-badge">${c.level?'L'+c.level+' · '+esc(c.levelLabel):'L0 · Unassessed'}</span></button>`;
+ }).join('');
+
  const active=data.milestones.filter(m=>!m.done);
  document.getElementById('focusList').innerHTML=active.length?active.slice(0,3).map(m=>`<div class="item"><div class="row"><b>${esc(m.name)}</b><span class="tag">${esc(m.xp)} XP</span></div><div class="mini">${esc(skillName(m.skillId))} · Evidence ${esc(m.evidenceClass)}</div></div>`).join(''):'<div class="empty">No active milestones. Add one to define your next meaningful achievement.</div>';
  document.getElementById('recentList').innerHTML=data.achievements.length?data.achievements.slice(-3).reverse().map(a=>`<div class="item"><b>${esc(a.name)}</b><div class="mini">${esc(a.date)} · +${esc(a.xp)} XP</div></div>`).join(''):'<div class="empty">No achievements recorded yet.</div>';
@@ -183,7 +406,185 @@ function render(){
  document.getElementById('milestoneList').innerHTML=data.milestones.length?data.milestones.map(m=>`<div class="item"><div class="row"><b style="${m.done?'text-decoration:line-through;color:var(--muted)':''}">${esc(m.name)}</b><span class="tag">${m.done?'Completed':esc(m.xp)+' XP'}</span></div><div class="mini">${esc(skillName(m.skillId))} · Class ${esc(m.evidenceClass)}</div>${m.requirement?`<p class="notice">${esc(m.requirement)}</p>`:''}${m.done?`<div class="mini">Verified ${esc(m.date||'')}</div>`:`<div class="actions"><button class="btn primary" onclick="completeMilestone('${esc(m.id)}')">Mark as achieved</button><button class="btn ghost" onclick="deleteMilestone('${esc(m.id)}')">Delete</button></div>`}</div>`).join(''):'<div class="empty">No milestones defined. Add a measurable outcome and its evidence requirement.</div>';
  document.getElementById('achievementList').innerHTML=data.achievements.length?[...data.achievements].reverse().map(a=>`<div class="item"><div class="row"><b>${esc(a.name)}</b><span class="tag">+${esc(a.xp)} XP</span></div><div class="mini">${esc(a.date)} · ${esc(a.evidenceClass)} evidence · ${esc(a.skill)}</div>${a.requirement?`<p class="notice">${esc(a.requirement)}</p>`:''}</div>`).join(''):'<div class="empty">Completed milestones will appear here with their evidence details.</div>';
  document.getElementById('settingName').value=data.profile;
+
+ if(document.getElementById('attribute').classList.contains('active')){
+  renderAttrView();
+ }
 }
+
+function renderAttrView(){
+ const cfg=ATTR_CONFIG[activeAttr];
+ if(!cfg)return;
+ const c=computeAttr(activeAttr);
+ document.getElementById('attrHero').innerHTML=
+  `<div class="eyebrow">ATTRIBUTE ASSESSMENT · ${esc(cfg.code)}</div>`+
+  `<h1>${esc(cfg.name)}</h1>`+
+  `<div class="sub">${esc(cfg.desc)}</div>`+
+  `<div class="score-line"><span class="big">${c.score==null?'—':c.score}</span><span class="of">${c.score==null?'Unassessed':'/ 100'}</span><span class="tag gold">${c.level?'L'+c.level+' · '+esc(c.levelLabel):'L0 · Unassessed'}</span></div>`+
+  `<div class="mini">${c.lastDate?'Last tested: '+esc(c.lastDate)+' · Inactivity never lowers your score.':'No assessments logged yet.'}</div>`;
+
+ document.getElementById('attrBenchmarks').innerHTML=cfg.types.map(t=>{
+  const latest=c.latestByType[t.id];
+  if(!latest){
+   return `<div class="item"><div class="row"><b>${esc(t.label)}</b><span class="mini">Not tested</span></div></div>`;
+  }
+  const tier=tierForScore(latest.score);
+  return `<div class="item"><div class="row"><b>${esc(t.label)}</b><span class="tag gold">${latest.score} · L${tier.level}</span></div><div class="mini">${esc(latest.rawText)} · Class ${esc(latest.evidenceClass)} · ${esc(latest.date)}${latest.source?' · '+esc(latest.source):''}</div></div>`;
+ }).join('');
+
+ const hist=data.assessments.filter(x=>x.attr===activeAttr).slice().reverse();
+ document.getElementById('attrHistory').innerHTML=hist.length?hist.map(e=>{
+  const tier=tierForScore(e.score);
+  return `<div class="item"><div class="row"><div><b>${esc(e.label)}</b><div class="mini">${esc(e.rawText)} · ${esc(e.date)} · Class ${esc(e.evidenceClass)}${e.source?' · '+esc(e.source):''}</div>${e.note?`<div class="mini" style="margin-top:3px">${esc(e.note)}</div>`:''}</div><div style="text-align:right"><span class="tag">${e.score} · L${tier.level}</span><div><button class="btn ghost sm" style="margin-top:4px;color:var(--red)" onclick="deleteAssessment('${esc(e.id)}')">Delete</button></div></div></div></div>`;
+ }).join(''):'<div class="empty">Your logged tests for '+esc(cfg.code)+' will appear here.</div>';
+}
+
+function openAssessmentForm(){
+ const cfg=ATTR_CONFIG[activeAttr];
+ if(!cfg)return;
+ document.getElementById('assessFormTitle').textContent='Log '+cfg.code+' assessment';
+ const sel=document.getElementById('assessType');
+ sel.innerHTML=cfg.types.map(t=>`<option value="${esc(t.id)}">${esc(t.label)}</option>`).join('');
+ document.getElementById('assessClass').value=activeAttr==='INT'?'C':'B';
+ document.getElementById('assessSource').value=activeAttr==='INT'?'':'Self';
+ document.getElementById('assessNote').value='';
+ renderAssessInputs();
+ showForm('assessmentForm');
+}
+
+function renderAssessInputs(){
+ const type=document.getElementById('assessType').value;
+ const box=document.getElementById('assessDynamicFields');
+ if(type==='big3'){
+  box.innerHTML=
+   `<label>Bodyweight (kg)</label><input id="fBw" type="number" step="0.1" min="20" placeholder="e.g. 65" oninput="updateAssessPreview()">`+
+   `<div class="formrow"><div><label>Bench (kg)</label><input id="fBenchW" type="number" step="0.5" min="0" placeholder="24" oninput="updateAssessPreview()"></div><div><label>Bench reps</label><input id="fBenchR" type="number" min="1" placeholder="12" oninput="updateAssessPreview()"></div></div>`+
+   `<div class="formrow"><div><label>Squat (kg)</label><input id="fSquatW" type="number" step="0.5" min="0" placeholder="30" oninput="updateAssessPreview()"></div><div><label>Squat reps</label><input id="fSquatR" type="number" min="1" placeholder="10" oninput="updateAssessPreview()"></div></div>`+
+   `<div class="formrow"><div><label>Deadlift (kg)</label><input id="fDeadW" type="number" step="0.5" min="0" placeholder="40" oninput="updateAssessPreview()"></div><div><label>Deadlift reps</label><input id="fDeadR" type="number" min="1" placeholder="8" oninput="updateAssessPreview()"></div></div>`;
+ }else if(type==='pullups'){
+  box.innerHTML=`<label>Max clean pull-ups (reps)</label><input id="fReps" type="number" min="0" placeholder="e.g. 8" oninput="updateAssessPreview()">`;
+ }else if(type==='run5k'){
+  box.innerHTML=`<div class="formrow"><div><label>Minutes</label><input id="fMin" type="number" min="10" placeholder="e.g. 28" oninput="updateAssessPreview()"></div><div><label>Seconds</label><input id="fSec" type="number" min="0" max="59" placeholder="e.g. 30" oninput="updateAssessPreview()"></div></div>`;
+ }else if(type==='plank'||type==='deadhang'){
+  box.innerHTML=`<div class="formrow"><div><label>Minutes</label><input id="fMin" type="number" min="0" placeholder="e.g. 1" oninput="updateAssessPreview()"></div><div><label>Seconds</label><input id="fSec" type="number" min="0" max="59" placeholder="e.g. 30" oninput="updateAssessPreview()"></div></div>`;
+ }else{
+  const presetOpts=Object.entries(INT_PRESETS).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('');
+  box.innerHTML=
+   `<label>Test name</label><input id="fTestName" placeholder="e.g. EF SET Reading, Mensa Norway" oninput="updateAssessPreview()">`+
+   `<label>Raw result</label><input id="fRawResult" placeholder="e.g. B2, IELTS 7.0, 118, 82%" oninput="updateAssessPreview()">`+
+   `<div class="formrow"><div><label>Scale preset</label><select id="fPreset" onchange="applyIntPreset()">${presetOpts}</select></div><div><label>Score (0–100)</label><input id="fScore" type="number" min="0" max="100" placeholder="0–100" oninput="updateAssessPreview()"></div></div>`;
+ }
+ updateAssessPreview();
+}
+
+function applyIntPreset(){
+ const k=document.getElementById('fPreset').value;
+ const p=INT_PRESETS[k];
+ if(p&&p.score!==null){
+  document.getElementById('fScore').value=p.score;
+ }
+ updateAssessPreview();
+}
+
+function readAssessDraft(){
+ const type=document.getElementById('assessType').value;
+ const cfg=ATTR_CONFIG[activeAttr];
+ const typeObj=cfg.types.find(t=>t.id===type);
+ if(type==='big3'){
+  const bw=Number(document.getElementById('fBw')?.value);
+  const bwW=Number(document.getElementById('fBenchW')?.value), bwR=Number(document.getElementById('fBenchR')?.value);
+  const sqW=Number(document.getElementById('fSquatW')?.value), sqR=Number(document.getElementById('fSquatR')?.value);
+  const dlW=Number(document.getElementById('fDeadW')?.value), dlR=Number(document.getElementById('fDeadR')?.value);
+  const b1=epley(bwW,bwR), s1=epley(sqW,sqR), d1=epley(dlW,dlR);
+  const total=b1+s1+d1;
+  if(!(bw>0)||total<=0)return null;
+  const ratio=total/bw;
+  const score=interpAsc(ratio,ANCHORS.big3Ratio);
+  return {
+   label:'Big 3 Strength Ratio',
+   rawText:`${total.toFixed(1)} kg e1RM ÷ ${bw} kg BW = ${ratio.toFixed(2)}×`,
+   rawData:{bw,bench:[bwW,bwR],squat:[sqW,sqR],deadlift:[dlW,dlR],total:Number(total.toFixed(1)),ratio:Number(ratio.toFixed(2))},
+   score
+  };
+ }
+ if(type==='pullups'){
+  const raw=document.getElementById('fReps')?.value;
+  if(raw===''||raw===undefined)return null;
+  const reps=Math.max(0,Math.floor(Number(raw)));
+  if(!Number.isFinite(reps))return null;
+  const score=interpAsc(reps,ANCHORS.pullups);
+  return {label:'Pull-ups',rawText:`${reps} clean reps`,rawData:{reps},score};
+ }
+ if(type==='run5k'){
+  const m=Number(document.getElementById('fMin')?.value||0);
+  const s=Number(document.getElementById('fSec')?.value||0);
+  const total=m*60+s;
+  if(total<600)return null;
+  const score=interpDesc(total,ANCHORS.run5kDesc);
+  const pace=fmtTime(total/5);
+  return {label:'5 km run time',rawText:`${fmtTime(total)} (${pace}/km)`,rawData:{seconds:total},score};
+ }
+ if(type==='plank'||type==='deadhang'){
+  const m=Number(document.getElementById('fMin')?.value||0);
+  const s=Number(document.getElementById('fSec')?.value||0);
+  const total=m*60+s;
+  if(total<=0)return null;
+  const score=interpAsc(total,type==='plank'?ANCHORS.plank:ANCHORS.deadhang);
+  return {label:type==='plank'?'Plank hold':'Dead hang',rawText:`${fmtTime(total)} (${total}s)`,rawData:{seconds:total},score};
+ }
+ const testName=(document.getElementById('fTestName')?.value||'').trim();
+ const rawResult=(document.getElementById('fRawResult')?.value||'').trim();
+ const rawScore=document.getElementById('fScore')?.value;
+ if(rawScore===''||rawScore===undefined)return null;
+ const score=Math.max(0,Math.min(100,Math.round(Number(rawScore))));
+ if(!Number.isFinite(score))return null;
+ return {
+  label:testName||typeObj.label,
+  rawText:rawResult?`${typeObj.label}: ${rawResult}`:typeObj.label,
+  rawData:{testName,rawResult},
+  score
+ };
+}
+
+function updateAssessPreview(){
+ const draft=readAssessDraft();
+ const box=document.getElementById('assessPreview');
+ if(!draft){
+  box.textContent='Enter your result above to preview the score.';
+  return;
+ }
+ const tier=tierForScore(draft.score);
+ box.innerHTML=`Preview: <b>${draft.score} / 100</b> · <b>L${tier.level} ${esc(tier.label)}</b><div class="mini">${esc(draft.rawText)}</div>`;
+}
+
+function saveAssessment(){
+ const draft=readAssessDraft();
+ if(!draft)return alert('Please enter valid numbers for this assessment.');
+ const now=new Date();
+ data.assessments.push({
+  id:makeId(),
+  attr:activeAttr,
+  type:document.getElementById('assessType').value,
+  label:draft.label,
+  rawText:draft.rawText,
+  rawData:draft.rawData,
+  score:draft.score,
+  evidenceClass:document.getElementById('assessClass').value,
+  source:document.getElementById('assessSource').value.trim(),
+  note:document.getElementById('assessNote').value.trim(),
+  date:now.toLocaleDateString('vi-VN'),
+  isoDate:now.toISOString().slice(0,10)
+ });
+ hideForm('assessmentForm');
+ save();
+}
+
+function deleteAssessment(id){
+ if(!confirm('Delete this assessment record?'))return;
+ data.assessments=data.assessments.filter(x=>x.id!==id);
+ save();
+}
+
 function skillName(id){return data.skills.find(s=>s.id===id)?.name||'General'}
 function addSkill(){
  let name=document.getElementById('skillName').value.trim();
