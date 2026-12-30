@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fieldnote">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>FIELDNOTE / RPG</title>
+<style>
+:root{--bg:#101820;--panel:#192630;--panel2:#21313d;--line:#30414d;--text:#edf2f4;--muted:#9aabb6;--gold:#d9bd79;--teal:#83c7bd;--red:#d98c86}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 16px calc(86px + env(safe-area-inset-bottom))}
+header{padding:24px 2px 18px;display:flex;justify-content:space-between;align-items:center}
+.eyebrow{font-size:11px;letter-spacing:.14em;color:var(--muted);font-weight:700}.brand{font-size:20px;font-weight:650;letter-spacing:-.03em}
+.pill{border:1px solid var(--line);border-radius:30px;padding:6px 10px;color:var(--muted);font-size:12px}
+h1{font-size:27px;line-height:1.15;margin:8px 0 5px;letter-spacing:-.04em}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0}
+.sub{color:var(--muted);font-size:13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}
+.hero{background:linear-gradient(145deg,#20333d,#17232c);padding:20px}
+.xp{font-size:34px;font-weight:700;letter-spacing:-.04em;color:var(--gold);margin:7px 0}
+.progress{height:7px;border-radius:10px;background:#34434c;overflow:hidden}.progress span{display:block;height:100%;background:var(--gold);border-radius:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}
+.stat{background:#253640;border-radius:12px;padding:12px}.stat b{display:block;font-size:23px;margin-top:2px}.stat small{color:var(--muted);font-size:11px;letter-spacing:.08em}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 8px}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:11px;font-size:13px}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#18212a;font-weight:700}.btn.ghost{background:transparent}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:var(--panel);border:1px solid var(--line);padding:15px;border-radius:14px;min-height:100px}.tile .ico{font-size:20px;margin-bottom:9px}.tile p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.item{padding:13px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0;padding-bottom:0}.item:first-child{padding-top:0}
+.tag{font-size:11px;color:var(--teal);background:#213c3c;padding:4px 8px;border-radius:20px}
+.empty{color:var(--muted);font-size:13px;padding:10px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111c24ed;backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}
+.navinner{display:grid;grid-template-columns:repeat(5,1fr);width:min(760px,100%);gap:3px}
+.navbtn{border:0;background:transparent;color:var(--muted);font-size:10px;padding:7px 2px;border-radius:10px}.navbtn span{display:block;font-size:18px;margin-bottom:2px}.navbtn.active{color:var(--gold);background:#26343c}
+.view{display:none}.view.active{display:block}
+label{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}input,select,textarea{width:100%;background:#101b23;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;outline:none}textarea{min-height:76px;resize:vertical}
+.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.skillline{display:flex;align-items:center;gap:10px}.skillline .grow{flex:1;min-width:0}.mini{font-size:11px;color:var(--muted)}
+.check{width:18px;height:18px;accent-color:var(--gold)}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.notice{font-size:12px;color:var(--muted);line-height:1.55}
+@media(min-width:600px){.app{padding-left:24px;padding-right:24px}.stats{gap:12px}.card{padding:19px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="eyebrow">PERSONAL DEVELOPMENT SYSTEM</div><div class="brand">FIELDNOTE <span style="color:var(--gold)">/ RPG</span></div></div><div class="pill" id="levelPill">LEVEL 1</div></header>
+
+<section class="view active" id="dashboard">
+ <div class="card hero">
+  <div class="eyebrow">CHARACTER PROFILE</div><h1 id="profileName">My Profile</h1><div class="sub">Progress measured by demonstrated ability.</div>
+  <div class="xp" id="totalXp">0 XP</div><div class="row sub"><span id="levelText">Level 1</span><span id="nextText">0 / 500 XP</span></div>
+  <div class="progress" style="margin-top:8px"><span id="xpBar" style="width:0%"></span></div>
+  <div class="stats" id="statCards"></div>
+ </div>
+ <div class="section-head"><h2>Current focus</h2><button class="btn" onclick="go('milestones')">View all</button></div>
+ <div class="card" id="focusList"></div>
+ <div class="section-head"><h2>Recent achievements</h2><button class="btn" onclick="go('achievements')">History</button></div>
+ <div class="card" id="recentList"></div>
+</section>
+
+<section class="view" id="skills">
+ <div class="eyebrow">COMPETENCY MAP</div><h1>Skills</h1><p class="sub">A record of what you can demonstrate, not simply what you have spent time on.</p>
+ <div class="actions"><button class="btn primary" onclick="showForm('skillForm')">+ Add skill</button></div>
+ <div class="card" id="skillList"></div>
+ <div class="card" id="skillForm" style="display:none">
+  <h2>New skill</h2><label>Skill name</label><input id="skillName" placeholder="e.g. Financial statement analysis">
+  <label>Category</label><input id="skillCategory" placeholder="e.g. Finance & Economics">
+  <label>Current level (optional)</label><select id="skillLevel"><option value="0">Not assessed</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+  <div class="actions"><button class="btn primary" onclick="addSkill()">Save skill</button><button class="btn ghost" onclick="hideForm('skillForm')">Cancel</button></div>
+ </div>
+</section>
+
+<section class="view" id="milestones">
+ <div class="eyebrow">PROGRESS & EVIDENCE</div><h1>Milestones</h1><p class="sub">Define a meaningful result and the evidence required to verify it.</p>
+ <div class="actions"><button class="btn primary" onclick="showForm('milestoneForm')">+ Add milestone</button></div>
+ <div class="card" id="milestoneList"></div>
+ <div class="card" id="milestoneForm" style="display:none">
+  <h2>New milestone</h2><label>Milestone</label><input id="mileName" placeholder="e.g. Explain the three financial statements">
+  <label>Linked skill</label><select id="mileSkill"></select>
+  <label>Completion requirement / evidence</label><textarea id="mileEvidence" placeholder="What must be demonstrated to pass?"></textarea>
+  <div class="formrow"><div><label>Evidence class</label><select id="mileClass"><option value="C">C · Personal standard</option><option value="B">B · Practical assessment</option><option value="A">A · Independent assessment</option><option value="S">S · Recognized standard</option></select></div><div><label>XP reward</label><input id="mileXp" type="number" min="0" value="100"></div></div>
+  <div class="actions"><button class="btn primary" onclick="addMilestone()">Save milestone</button><button class="btn ghost" onclick="hideForm('milestoneForm')">Cancel</button></div>
+ </div>
+</section>
+
+<section class="view" id="achievements">
+ <div class="eyebrow">VERIFIED RECORD</div><h1>Achievements</h1><p class="sub">Completed milestones and their evidence trail.</p>
+ <div class="card" id="achievementList"></div>
+</section>
+
+<section class="view" id="settings">
+ <div class="eyebrow">PERSONAL CONFIGURATION</div><h1>Settings</h1>
+ <div class="card"><h2>Profile</h2><label>Display name</label><input id="settingName" placeholder="My Profile"><div class="actions"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
+ <div class="card" id="installCard" style="display:none"><h2>Install app</h2><p class="notice">Add Fieldnote to your home screen for full-screen offline access.</p><div class="actions"><button class="btn primary" onclick="installApp()">Install on device</button></div></div>
+ <div class="card"><h2>Data & backup</h2><p class="notice">Your data is stored in this browser on this device. Export a backup regularly, especially before clearing browser data or changing phones.</p><div class="actions"><button class="btn primary" onclick="exportData()">Export backup</button><button class="btn" onclick="document.getElementById('importFile').click()">Import backup</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div></div>
+ <div class="card"><h2>System principles</h2><p class="notice">XP rewards verified milestones. Attribute scores are separate from XP. A certificate, practical project and personal assessment should retain their evidence class. Reuse of evidence across skills does not automatically create multiple XP rewards.</p><hr><button class="btn ghost" onclick="resetData()" style="color:var(--red)">Reset all local data</button></div>
+</section>
+</div>
+<nav><div class="navinner">
+<button class="navbtn active" data-go="dashboard" onclick="go('dashboard')"><span>⌂</span>Overview</button>
+<button class="navbtn" data-go="skills" onclick="go('skills')"><span>⌘</span>Skills</button>
+<button class="navbtn" data-go="milestones" onclick="go('milestones')"><span>◎</span>Milestones</button>
+<button class="navbtn" data-go="achievements" onclick="go('achievements')"><span>✧</span>Records</button>
+<button class="navbtn" data-go="settings" onclick="go('settings')"><span>⚙</span>Settings</button>
+</div></nav>
+<script>
+const KEY='fieldnote_rpg_v1';
+const defaults={profile:'My Profile',xp:0,attributes:[{code:'INT',name:'Intelligence',score:null},{code:'STR',name:'Strength',score:null},{code:'END',name:'Endurance',score:null}],skills:[],milestones:[],achievements:[],transactions:[]};
+
+function cloneDefaults(){
+ return JSON.parse(JSON.stringify(defaults));
+}
+
+function makeId(){
+ if(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function'){
+  return crypto.randomUUID();
+ }
+ return 'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+}
+
+function normalizeData(raw){
+ const base=cloneDefaults();
+ if(!raw||typeof raw!=='object')return base;
+ const xpNum=Number(raw.xp);
+ base.profile=(typeof raw.profile==='string'&&raw.profile.trim())?raw.profile.trim():base.profile;
+ base.xp=Number.isFinite(xpNum)&&xpNum>=0?Math.floor(xpNum):0;
+ if(Array.isArray(raw.attributes)&&raw.attributes.length){
+  base.attributes=raw.attributes.filter(a=>a&&typeof a==='object'&&a.code).map(a=>({
+   code:String(a.code),
+   name:String(a.name||a.code),
+   score:(a.score===null||a.score===undefined||a.score==='')?null:a.score
+  }));
+ }
+ if(!base.attributes.length)base.attributes=cloneDefaults().attributes;
+ base.skills=Array.isArray(raw.skills)?raw.skills.filter(s=>s&&typeof s==='object'&&s.id&&s.name):[];
+ base.milestones=Array.isArray(raw.milestones)?raw.milestones.filter(m=>m&&typeof m==='object'&&m.id&&m.name):[];
+ base.achievements=Array.isArray(raw.achievements)?raw.achievements.filter(a=>a&&typeof a==='object'&&a.name):[];
+ base.transactions=Array.isArray(raw.transactions)?raw.transactions.filter(t=>t&&typeof t==='object'&&t.milestoneId):[];
+ return base;
+}
+
+let data=load();
+function load(){
+ try{
+  const raw=localStorage.getItem(KEY);
+  return raw?normalizeData(JSON.parse(raw)):cloneDefaults();
+ }catch(e){
+  return cloneDefaults();
+ }
+}
+function save(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(data));
+ }catch(e){
+  alert('Could not save data in this browser. Check storage settings or private browsing mode, and export a backup.');
+ }
+ render();
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function go(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.go===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='milestones')fillSkillSelect()}
+function showForm(id){document.getElementById(id).style.display='block';if(id==='milestoneForm')fillSkillSelect()}
+function hideForm(id){document.getElementById(id).style.display='none'}
+function levelFor(xp){return Math.floor(Math.max(0,xp)/500)+1}
+function render(){
+ const level=levelFor(data.xp), progress=data.xp%500;
+ document.getElementById('profileName').textContent=data.profile;
+ document.getElementById('totalXp').textContent=data.xp.toLocaleString()+' XP';
+ document.getElementById('levelPill').textContent='LEVEL '+level;
+ document.getElementById('levelText').textContent='Level '+level;
+ document.getElementById('nextText').textContent=progress+' / 500 XP';
+ document.getElementById('xpBar').style.width=(progress/5)+'%';
+ document.getElementById('statCards').innerHTML=data.attributes.map(a=>`<div class="stat"><small>${esc(a.code)}</small><b>${a.score==null?'—':esc(a.score)}</b><div class="mini">${esc(a.name)}</div></div>`).join('');
+ const active=data.milestones.filter(m=>!m.done);
+ document.getElementById('focusList').innerHTML=active.length?active.slice(0,3).map(m=>`<div class="item"><div class="row"><b>${esc(m.name)}</b><span class="tag">${esc(m.xp)} XP</span></div><div class="mini">${esc(skillName(m.skillId))} · Evidence ${esc(m.evidenceClass)}</div></div>`).join(''):'<div class="empty">No active milestones. Add one to define your next meaningful achievement.</div>';
+ document.getElementById('recentList').innerHTML=data.achievements.length?data.achievements.slice(-3).reverse().map(a=>`<div class="item"><b>${esc(a.name)}</b><div class="mini">${esc(a.date)} · +${esc(a.xp)} XP</div></div>`).join(''):'<div class="empty">No achievements recorded yet.</div>';
+ document.getElementById('skillList').innerHTML=data.skills.length?data.skills.map(s=>`<div class="item"><div class="row"><div><b>${esc(s.name)}</b><div class="mini">${esc(s.category||'Uncategorized')}</div></div><span class="tag">${s.level?`Level ${s.level}`:'Unassessed'}</span></div><div class="mini">${data.milestones.filter(m=>m.skillId===s.id&&m.done).length} / ${data.milestones.filter(m=>m.skillId===s.id).length} milestones completed</div></div>`).join(''):'<div class="empty">No skills yet. Add a skill branch to begin.</div>';
+ document.getElementById('milestoneList').innerHTML=data.milestones.length?data.milestones.map(m=>`<div class="item"><div class="row"><b style="${m.done?'text-decoration:line-through;color:var(--muted)':''}">${esc(m.name)}</b><span class="tag">${m.done?'Completed':esc(m.xp)+' XP'}</span></div><div class="mini">${esc(skillName(m.skillId))} · Class ${esc(m.evidenceClass)}</div>${m.requirement?`<p class="notice">${esc(m.requirement)}</p>`:''}${m.done?`<div class="mini">Verified ${esc(m.date||'')}</div>`:`<div class="actions"><button class="btn primary" onclick="completeMilestone('${esc(m.id)}')">Mark as achieved</button><button class="btn ghost" onclick="deleteMilestone('${esc(m.id)}')">Delete</button></div>`}</div>`).join(''):'<div class="empty">No milestones defined. Add a measurable outcome and its evidence requirement.</div>';
+ document.getElementById('achievementList').innerHTML=data.achievements.length?[...data.achievements].reverse().map(a=>`<div class="item"><div class="row"><b>${esc(a.name)}</b><span class="tag">+${esc(a.xp)} XP</span></div><div class="mini">${esc(a.date)} · ${esc(a.evidenceClass)} evidence · ${esc(a.skill)}</div>${a.requirement?`<p class="notice">${esc(a.requirement)}</p>`:''}</div>`).join(''):'<div class="empty">Completed milestones will appear here with their evidence details.</div>';
+ document.getElementById('settingName').value=data.profile;
+}
+function skillName(id){return data.skills.find(s=>s.id===id)?.name||'General'}
+function addSkill(){
+ let name=document.getElementById('skillName').value.trim();
+ if(!name)return alert('Enter a skill name.');
+ data.skills.push({id:makeId(),name,category:document.getElementById('skillCategory').value.trim(),level:Number(document.getElementById('skillLevel').value)||0});
+ document.getElementById('skillName').value='';
+ document.getElementById('skillCategory').value='';
+ document.getElementById('skillLevel').value='0';
+ hideForm('skillForm');
+ save();
+}
+function fillSkillSelect(){let s=document.getElementById('mileSkill');s.innerHTML='<option value="">General / not linked</option>'+data.skills.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}
+function addMilestone(){
+ let name=document.getElementById('mileName').value.trim();
+ if(!name)return alert('Enter a milestone.');
+ let xpVal=Math.max(0,Math.floor(Number(document.getElementById('mileXp').value)||0));
+ data.milestones.push({id:makeId(),name,skillId:document.getElementById('mileSkill').value,requirement:document.getElementById('mileEvidence').value.trim(),evidenceClass:document.getElementById('mileClass').value,xp:xpVal,done:false,date:''});
+ document.getElementById('mileName').value='';
+ document.getElementById('mileEvidence').value='';
+ document.getElementById('mileSkill').value='';
+ document.getElementById('mileClass').value='C';
+ document.getElementById('mileXp').value='100';
+ hideForm('milestoneForm');
+ save();
+}
+function completeMilestone(id){
+ let m=data.milestones.find(x=>x.id===id);
+ if(!m||m.done)return;
+ if(data.transactions.some(t=>t.milestoneId===id)){
+  alert('XP for this milestone has already been recorded.');
+  return;
+ }
+ if(!confirm('Confirm that you have met the requirement and have the evidence described?'))return;
+ const now=new Date();
+ const isoDate=now.toISOString().slice(0,10);
+ const displayDate=now.toLocaleDateString('vi-VN');
+ const awardXp=Math.max(0,Math.floor(Number(m.xp)||0));
+ m.done=true;
+ m.date=displayDate;
+ m.isoDate=isoDate;
+ data.xp+=awardXp;
+ data.achievements.push({milestoneId:m.id,skillId:m.skillId||'',name:m.name,date:displayDate,isoDate,xp:awardXp,evidenceClass:m.evidenceClass,skill:skillName(m.skillId),requirement:m.requirement});
+ data.transactions.push({milestoneId:id,xp:awardXp,date:displayDate,isoDate});
+ save();
+}
+function deleteMilestone(id){if(confirm('Delete this milestone?')){data.milestones=data.milestones.filter(m=>m.id!==id);save()}}
+function saveProfile(){data.profile=document.getElementById('settingName').value.trim()||'My Profile';save();alert('Profile saved.')}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='fieldnote-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)}
+function importData(e){
+ let f=e.target.files[0];
+ if(!f)return;
+ let r=new FileReader();
+ r.onload=()=>{
+  try{
+   let d=JSON.parse(r.result);
+   if(!d||typeof d!=='object'||!Array.isArray(d.skills)||!Array.isArray(d.milestones))throw Error('Invalid structure');
+   data=normalizeData(d);
+   save();
+   alert('Backup imported.');
+  }catch(err){
+   alert('Invalid backup file.');
+  }
+ };
+ r.readAsText(f);
+ e.target.value='';
+}
+function resetData(){if(confirm('This permanently clears all data saved by this app in this browser. Export a backup first if needed.')){data=cloneDefaults();save()}}
+
+// PWA install prompt & offline service worker (runs only over http/https)
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',(e)=>{
+ e.preventDefault();
+ deferredPrompt=e;
+ document.getElementById('installCard').style.display='block';
+});
+window.addEventListener('appinstalled',()=>{
+ deferredPrompt=null;
+ document.getElementById('installCard').style.display='none';
+});
+async function installApp(){
+ if(!deferredPrompt)return;
+ deferredPrompt.prompt();
+ await deferredPrompt.userChoice;
+ deferredPrompt=null;
+ document.getElementById('installCard').style.display='none';
+}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+ });
+}
+
+render();
+</script>
+</body>
+</html>
