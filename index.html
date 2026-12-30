@@ -17,21 +17,24 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 button,input,select,textarea{font:inherit}button{cursor:pointer}
 .app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 16px calc(86px + env(safe-area-inset-bottom))}
-header{padding:24px 2px 18px;display:flex;justify-content:space-between;align-items:center}
+header{padding:24px 2px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header>div:first-child{min-width:0}
 .eyebrow{font-size:11px;letter-spacing:.14em;color:var(--muted);font-weight:700}.brand{font-size:20px;font-weight:650;letter-spacing:-.03em}
-.pill{border:1px solid var(--line);border-radius:30px;padding:6px 10px;color:var(--muted);font-size:12px}
+.pill{border:1px solid var(--line);border-radius:30px;padding:6px 11px;color:var(--muted);font-size:12px;white-space:nowrap;flex-shrink:0}
 h1{font-size:27px;line-height:1.15;margin:8px 0 5px;letter-spacing:-.04em}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0}
 .sub{color:var(--muted);font-size:13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}
 .hero{background:linear-gradient(145deg,#20333d,#17232c);padding:20px}
 .xp{font-size:34px;font-weight:700;letter-spacing:-.04em;color:var(--gold);margin:7px 0}
 .progress{height:7px;border-radius:10px;background:#34434c;overflow:hidden}.progress span{display:block;height:100%;background:var(--gold);border-radius:10px;transition:width .25s ease}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}
-.stat{background:#253640;border:1px solid transparent;border-radius:12px;padding:12px;text-align:left;color:var(--text);width:100%;transition:border-color .15s,background .15s}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.stat{background:#253640;border:1px solid transparent;border-radius:12px;padding:11px 9px;text-align:left;color:var(--text);width:100%;min-width:0;overflow:hidden;transition:border-color .15s,background .15s}
 .stat:hover,.stat:focus-visible{border-color:var(--gold);background:#293c47;outline:none}
-.stat b{display:block;font-size:24px;margin:2px 0 1px;letter-spacing:-.03em}
+.stat b{display:block;font-size:23px;margin:2px 0 1px;letter-spacing:-.03em}
 .stat small{color:var(--muted);font-size:11px;letter-spacing:.08em}
-.stat .lvl-badge{display:inline-block;margin-top:5px;font-size:10px;font-weight:700;color:var(--gold);background:#333022;border:1px solid #594f2d;padding:2px 6px;border-radius:20px}
-.section-head{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 8px}
+.stat .mini{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .lvl-badge{display:inline-block;margin-top:6px;font-size:10px;font-weight:700;color:var(--gold);background:#333022;border:1px solid #594f2d;padding:2px 7px;border-radius:20px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 2px 8px}
+.section-head .btn{white-space:nowrap;flex-shrink:0}
 .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:11px;font-size:13px}
 .btn.primary{background:var(--gold);border-color:var(--gold);color:#18212a;font-weight:700}.btn.ghost{background:transparent}
 .btn.sm{padding:5px 9px;font-size:12px;border-radius:8px}
@@ -396,7 +399,7 @@ function render(){
 
  document.getElementById('statCards').innerHTML=data.attributes.map(a=>{
   const c=computeAttr(a.code);
-  return `<button type="button" class="stat" onclick="openAttr('${esc(a.code)}')"><small>${esc(a.code)}</small><b>${c.score==null?'—':c.score}</b><div class="mini">${esc(a.name)}</div><span class="lvl-badge">${c.level?'L'+c.level+' · '+esc(c.levelLabel):'L0 · Unassessed'}</span></button>`;
+  return `<button type="button" class="stat" onclick="openAttr('${esc(a.code)}')"><small>${esc(a.code)}</small><b>${c.score==null?'—':c.score}</b><div class="mini">${esc(a.name)}</div><span class="lvl-badge">${c.level?'LVL '+c.level:'LVL 0'}</span></button>`;
  }).join('');
 
  const active=data.milestones.filter(m=>!m.done);
