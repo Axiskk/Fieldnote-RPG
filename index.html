@@ -119,12 +119,25 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 <section class="view" id="milestones">
  <div class="eyebrow">PROGRESS & EVIDENCE</div><h1>Milestones</h1><p class="sub">Define a meaningful result and the evidence required to verify it.</p>
  <div class="actions"><button class="btn primary" onclick="openNewMilestoneForm()">+ Add milestone</button></div>
+ <div class="card" id="verifyMilestoneForm" style="display:none">
+  <h2>Verify milestone</h2>
+  <div id="verifySummary" class="notice" style="margin-bottom:8px"></div>
+  <div class="formrow">
+   <div><label>Result achieved (optional)</label><input id="verifyResult" placeholder="e.g. IELTS 7.0, 85%, Pass"></div>
+   <div><label>Source / Assessor (optional)</label><input id="verifySource" placeholder="e.g. Self, Coach, Exam"></div>
+  </div>
+  <label>Evidence notes (optional)</label>
+  <input id="verifyNote" placeholder="Short summary or reference">
+  <div class="actions"><button class="btn primary" onclick="confirmCompleteMilestone()">Confirm &amp; award XP</button><button class="btn ghost" onclick="cancelVerifyMilestone()">Cancel</button></div>
+ </div>
  <div class="card" id="milestoneList"></div>
  <div class="card" id="milestoneForm" style="display:none">
   <h2 id="milestoneFormTitle">New milestone</h2><label>Milestone</label><input id="mileName" placeholder="e.g. Explain the three financial statements">
   <label>Linked skill</label><select id="mileSkill"></select>
   <label>Completion requirement / evidence</label><textarea id="mileEvidence" placeholder="What must be demonstrated to pass?"></textarea>
-  <div class="formrow"><div><label>Evidence class</label><select id="mileClass"><option value="C">C · Personal standard</option><option value="B">B · Practical assessment</option><option value="A">A · Independent assessment</option><option value="S">S · Recognized standard</option></select></div><div><label>XP reward</label><input id="mileXp" type="number" min="0" value="100"></div></div>
+  <div class="formrow"><div><label>Evidence class</label><select id="mileClass" onchange="suggestMilestoneXp()"><option value="C">C · Personal standard</option><option value="B">B · Practical assessment</option><option value="A">A · Independent assessment</option><option value="S">S · Recognized standard</option></select></div><div><label>XP reward</label><input id="mileXp" type="number" min="0" value="100"></div></div>
+  <div class="mini" style="margin-top:6px">Suggested XP: C = 100 · B = 200 · A = 400 · S = 750</div>
+  <div class="formrow"><div><label>Source / Assessor (optional)</label><input id="mileSource" placeholder="e.g. Self, Exam body"></div><div><label>Target result (optional)</label><input id="mileResult" placeholder="e.g. Band 7.0, Pass"></div></div>
   <div class="actions"><button class="btn primary" id="mileSaveBtn" onclick="saveMilestone()">Save milestone</button><button class="btn ghost" onclick="cancelMilestoneForm()">Cancel</button></div>
  </div>
 </section>
@@ -139,7 +152,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
  <div class="card"><h2>Profile</h2><label>Display name</label><input id="settingName" placeholder="My Profile"><div class="actions"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
  <div class="card" id="installCard" style="display:none"><h2>Install app</h2><p class="notice">Add Fieldnote to your home screen for full-screen offline access.</p><div class="actions"><button class="btn primary" onclick="installApp()">Install on device</button></div></div>
  <div class="card"><h2>Data & backup</h2><p class="notice">Your data is stored in this browser on this device. Export a backup regularly, especially before clearing browser data or changing phones.</p><div class="actions"><button class="btn primary" onclick="exportData()">Export backup</button><button class="btn" onclick="document.getElementById('importFile').click()">Import backup</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div></div>
- <div class="card"><h2>System principles</h2><p class="notice">XP rewards verified milestones using a growing level curve (250 XP for L2, +150 XP per level). Attribute scores (0–100) and humble levels (L1–L6) come strictly from logged assessments, never from XP. Inactivity never reduces your score.</p><div class="mini" style="margin-top:8px">Version 2.2.0</div><hr><button class="btn ghost" onclick="resetData()" style="color:var(--red)">Reset all local data</button></div>
+ <div class="card"><h2>System principles</h2><p class="notice">XP rewards verified milestones using a growing level curve (250 XP for L2, +150 XP per level). Attribute scores (0–100) and humble levels (L1–L6) come strictly from logged assessments, never from XP. Inactivity never reduces your score.</p><div class="mini" style="margin-top:8px">Version 2.3.1</div><hr><button class="btn ghost" onclick="resetData()" style="color:var(--red)">Reset all local data</button></div>
 </section>
 </div>
 <nav><div class="navinner">
@@ -232,6 +245,8 @@ const INT_PRESETS={
 let activeAttr='STR';
 let editingSkillId=null;
 let editingMilestoneId=null;
+let verifyingMilestoneId=null;
+const SUGGESTED_XP={C:100,B:200,A:400,S:750};
 
 function cloneDefaults(){return JSON.parse(JSON.stringify(defaults))}
 
@@ -408,8 +423,8 @@ function render(){
  document.getElementById('focusList').innerHTML=active.length?active.slice(0,3).map(m=>`<div class="item"><div class="row"><b>${esc(m.name)}</b><span class="tag">${esc(m.xp)} XP</span></div><div class="mini">${esc(skillName(m.skillId))} · Evidence ${esc(m.evidenceClass)}</div></div>`).join(''):'<div class="empty">No active milestones. Add one to define your next meaningful achievement.</div>';
  document.getElementById('recentList').innerHTML=data.achievements.length?data.achievements.slice(-3).reverse().map(a=>`<div class="item"><b>${esc(a.name)}</b><div class="mini">${esc(a.date)} · +${esc(a.xp)} XP</div></div>`).join(''):'<div class="empty">No achievements recorded yet.</div>';
  document.getElementById('skillList').innerHTML=data.skills.length?data.skills.map(s=>`<div class="item"><div class="row"><div><b>${esc(s.name)}</b><div class="mini">${esc(s.category||'Uncategorized')}</div></div><span class="tag">${s.level?`Level ${s.level}`:'Unassessed'}</span></div><div class="mini">${data.milestones.filter(m=>m.skillId===s.id&&m.done).length} / ${data.milestones.filter(m=>m.skillId===s.id).length} milestones completed</div><div class="actions" style="margin-top:8px"><button class="btn sm" onclick="editSkill('${esc(s.id)}')">Edit</button><button class="btn ghost sm" style="color:var(--red)" onclick="deleteSkill('${esc(s.id)}')">Delete</button></div></div>`).join(''):'<div class="empty">No skills yet. Add a skill branch to begin.</div>';
- document.getElementById('milestoneList').innerHTML=data.milestones.length?data.milestones.map(m=>`<div class="item"><div class="row"><b style="${m.done?'text-decoration:line-through;color:var(--muted)':''}">${esc(m.name)}</b><span class="tag">${m.done?'Completed':esc(m.xp)+' XP'}</span></div><div class="mini">${esc(skillName(m.skillId))} · Class ${esc(m.evidenceClass)}</div>${m.requirement?`<p class="notice">${esc(m.requirement)}</p>`:''}${m.done?`<div class="mini">Verified ${esc(m.date||'')}</div>`:`<div class="actions"><button class="btn primary" onclick="completeMilestone('${esc(m.id)}')">Mark as achieved</button><button class="btn" onclick="editMilestone('${esc(m.id)}')">Edit</button><button class="btn ghost" style="color:var(--red)" onclick="deleteMilestone('${esc(m.id)}')">Delete</button></div>`}</div>`).join(''):'<div class="empty">No milestones defined. Add a measurable outcome and its evidence requirement.</div>';
- document.getElementById('achievementList').innerHTML=data.achievements.length?[...data.achievements].reverse().map(a=>`<div class="item"><div class="row"><b>${esc(a.name)}</b><span class="tag">+${esc(a.xp)} XP</span></div><div class="mini">${esc(a.date)} · ${esc(a.evidenceClass)} evidence · ${esc(a.skill)}</div>${a.requirement?`<p class="notice">${esc(a.requirement)}</p>`:''}</div>`).join(''):'<div class="empty">Completed milestones will appear here with their evidence details.</div>';
+ document.getElementById('milestoneList').innerHTML=data.milestones.length?data.milestones.map(m=>`<div class="item"><div class="row"><b style="${m.done?'text-decoration:line-through;color:var(--muted)':''}">${esc(m.name)}</b><span class="tag">${m.done?'Completed':esc(m.xp)+' XP'}</span></div><div class="mini">${esc(skillName(m.skillId))} · Class ${esc(m.evidenceClass)}${m.source?' · '+esc(m.source):''}${m.result?' · Result: '+esc(m.result):''}</div>${m.requirement?`<p class="notice">${esc(m.requirement)}</p>`:''}${m.note?`<div class="mini" style="margin-top:4px">${esc(m.note)}</div>`:''}${m.done?`<div class="row" style="margin-top:6px"><div class="mini">Verified ${esc(m.date||'')}</div><button class="btn ghost sm" style="color:var(--red)" onclick="deleteMilestone('${esc(m.id)}')">Delete</button></div>`:`<div class="actions"><button class="btn primary" onclick="completeMilestone('${esc(m.id)}')">Mark as achieved</button><button class="btn" onclick="editMilestone('${esc(m.id)}')">Edit</button><button class="btn ghost" style="color:var(--red)" onclick="deleteMilestone('${esc(m.id)}')">Delete</button></div>`}</div>`).join(''):'<div class="empty">No milestones defined. Add a measurable outcome and its evidence requirement.</div>';
+ document.getElementById('achievementList').innerHTML=data.achievements.length?data.achievements.map((a,idx)=>({a,idx})).reverse().map(({a,idx})=>`<div class="item"><div class="row"><b>${esc(a.name)}</b><span class="tag">+${esc(a.xp)} XP</span></div><div class="mini">${esc(a.date)} · ${esc(a.evidenceClass)} evidence · ${esc(a.skill)}${a.source?' · '+esc(a.source):''}${a.result?' · Result: '+esc(a.result):''}</div>${a.requirement?`<p class="notice">${esc(a.requirement)}</p>`:''}${a.note?`<div class="mini" style="margin-top:4px">${esc(a.note)}</div>`:''}<div class="actions" style="margin-top:8px"><button class="btn ghost sm" style="color:var(--red)" onclick="deleteAchievement(${idx})">Delete</button></div></div>`).join(''):'<div class="empty">Completed milestones will appear here with their evidence details.</div>';
  document.getElementById('settingName').value=data.profile;
 
  if(document.getElementById('attribute').classList.contains('active')){
@@ -649,8 +664,16 @@ function deleteSkill(id){
  save();
 }
 function fillSkillSelect(){let s=document.getElementById('mileSkill');s.innerHTML='<option value="">General / not linked</option>'+data.skills.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}
+function suggestMilestoneXp(){
+ if(editingMilestoneId)return;
+ const cls=document.getElementById('mileClass').value;
+ if(SUGGESTED_XP[cls]!==undefined){
+  document.getElementById('mileXp').value=String(SUGGESTED_XP[cls]);
+ }
+}
 function openNewMilestoneForm(){
  editingMilestoneId=null;
+ cancelVerifyMilestone();
  fillSkillSelect();
  document.getElementById('milestoneFormTitle').textContent='New milestone';
  document.getElementById('mileSaveBtn').textContent='Save milestone';
@@ -658,7 +681,9 @@ function openNewMilestoneForm(){
  document.getElementById('mileEvidence').value='';
  document.getElementById('mileSkill').value='';
  document.getElementById('mileClass').value='C';
- document.getElementById('mileXp').value='100';
+ document.getElementById('mileXp').value=String(SUGGESTED_XP.C);
+ document.getElementById('mileSource').value='';
+ document.getElementById('mileResult').value='';
  showForm('milestoneForm');
  document.getElementById('milestoneForm').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -666,6 +691,7 @@ function editMilestone(id){
  const m=data.milestones.find(x=>x.id===id);
  if(!m||m.done)return;
  editingMilestoneId=id;
+ cancelVerifyMilestone();
  fillSkillSelect();
  document.getElementById('milestoneFormTitle').textContent='Edit milestone';
  document.getElementById('mileSaveBtn').textContent='Update milestone';
@@ -674,6 +700,8 @@ function editMilestone(id){
  document.getElementById('mileSkill').value=m.skillId||'';
  document.getElementById('mileClass').value=m.evidenceClass||'C';
  document.getElementById('mileXp').value=String(m.xp??100);
+ document.getElementById('mileSource').value=m.source||'';
+ document.getElementById('mileResult').value=m.result||'';
  showForm('milestoneForm');
  document.getElementById('milestoneForm').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -688,18 +716,22 @@ function saveMilestone(){
  const requirement=document.getElementById('mileEvidence').value.trim();
  const evidenceClass=document.getElementById('mileClass').value;
  const xpVal=Math.max(0,Math.floor(Number(document.getElementById('mileXp').value)||0));
+ const source=document.getElementById('mileSource').value.trim();
+ const result=document.getElementById('mileResult').value.trim();
  if(editingMilestoneId){
   const m=data.milestones.find(x=>x.id===editingMilestoneId&&!x.done);
-  if(m){m.name=name;m.skillId=skillId;m.requirement=requirement;m.evidenceClass=evidenceClass;m.xp=xpVal;}
+  if(m){m.name=name;m.skillId=skillId;m.requirement=requirement;m.evidenceClass=evidenceClass;m.xp=xpVal;m.source=source;m.result=result;}
  }else{
-  data.milestones.push({id:makeId(),name,skillId,requirement,evidenceClass,xp:xpVal,done:false,date:''});
+  data.milestones.push({id:makeId(),name,skillId,requirement,evidenceClass,xp:xpVal,source,result,done:false,date:''});
  }
  editingMilestoneId=null;
  document.getElementById('mileName').value='';
  document.getElementById('mileEvidence').value='';
  document.getElementById('mileSkill').value='';
  document.getElementById('mileClass').value='C';
- document.getElementById('mileXp').value='100';
+ document.getElementById('mileXp').value=String(SUGGESTED_XP.C);
+ document.getElementById('mileSource').value='';
+ document.getElementById('mileResult').value='';
  hideForm('milestoneForm');
  save();
 }
@@ -710,7 +742,33 @@ function completeMilestone(id){
   alert('XP for this milestone has already been recorded.');
   return;
  }
- if(!confirm('Confirm that you have met the requirement and have the evidence described?'))return;
+ hideForm('milestoneForm');
+ editingMilestoneId=null;
+ verifyingMilestoneId=id;
+ document.getElementById('verifySummary').innerHTML=`<b>${esc(m.name)}</b> · Class ${esc(m.evidenceClass)} · <b>+${esc(m.xp)} XP</b>`;
+ document.getElementById('verifyResult').value=m.result||'';
+ document.getElementById('verifySource').value=m.source||'';
+ document.getElementById('verifyNote').value='';
+ showForm('verifyMilestoneForm');
+ document.getElementById('verifyMilestoneForm').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function cancelVerifyMilestone(){
+ verifyingMilestoneId=null;
+ hideForm('verifyMilestoneForm');
+}
+function confirmCompleteMilestone(){
+ if(!verifyingMilestoneId)return;
+ const id=verifyingMilestoneId;
+ let m=data.milestones.find(x=>x.id===id);
+ if(!m||m.done){cancelVerifyMilestone();return;}
+ if(data.transactions.some(t=>t.milestoneId===id)){
+  alert('XP for this milestone has already been recorded.');
+  cancelVerifyMilestone();
+  return;
+ }
+ const result=document.getElementById('verifyResult').value.trim();
+ const source=document.getElementById('verifySource').value.trim();
+ const note=document.getElementById('verifyNote').value.trim();
  const now=new Date();
  const isoDate=now.toISOString().slice(0,10);
  const displayDate=now.toLocaleDateString('vi-VN');
@@ -718,12 +776,55 @@ function completeMilestone(id){
  m.done=true;
  m.date=displayDate;
  m.isoDate=isoDate;
+ m.result=result;
+ m.source=source;
+ m.note=note;
  data.xp+=awardXp;
- data.achievements.push({milestoneId:m.id,skillId:m.skillId||'',name:m.name,date:displayDate,isoDate,xp:awardXp,evidenceClass:m.evidenceClass,skill:skillName(m.skillId),requirement:m.requirement});
+ data.achievements.push({milestoneId:m.id,skillId:m.skillId||'',name:m.name,date:displayDate,isoDate,xp:awardXp,evidenceClass:m.evidenceClass,skill:skillName(m.skillId),requirement:m.requirement,result,source,note});
  data.transactions.push({milestoneId:id,xp:awardXp,date:displayDate,isoDate});
+ verifyingMilestoneId=null;
+ hideForm('verifyMilestoneForm');
  save();
 }
-function deleteMilestone(id){if(confirm('Delete this milestone?')){data.milestones=data.milestones.filter(m=>m.id!==id);save()}}
+function deleteMilestone(id){
+ const m=data.milestones.find(x=>x.id===id);
+ if(!m)return;
+ if(m.done){
+  const tx=data.transactions.find(t=>t.milestoneId===id);
+  const ach=data.achievements.find(a=>a.milestoneId===id);
+  const refund=Math.max(0,Math.floor(Number(tx?.xp??ach?.xp??m.xp)||0));
+  if(!confirm(`Delete completed milestone "${m.name}" and subtract ${refund} XP?`))return;
+  data.xp=Math.max(0,data.xp-refund);
+  data.milestones=data.milestones.filter(x=>x.id!==id);
+  data.achievements=data.achievements.filter(a=>a.milestoneId!==id);
+  data.transactions=data.transactions.filter(t=>t.milestoneId!==id);
+  save();
+  return;
+ }
+ if(confirm('Delete this milestone?')){
+  data.milestones=data.milestones.filter(x=>x.id!==id);
+  if(editingMilestoneId===id)cancelMilestoneForm();
+  if(verifyingMilestoneId===id)cancelVerifyMilestone();
+  save();
+ }
+}
+function deleteAchievement(idx){
+ const a=data.achievements[idx];
+ if(!a)return;
+ const mid=a.milestoneId||'';
+ const tx=mid?data.transactions.find(t=>t.milestoneId===mid):null;
+ const refund=Math.max(0,Math.floor(Number(tx?.xp??a.xp)||0));
+ if(!confirm(`Delete record "${a.name}" and subtract ${refund} XP?`))return;
+ data.xp=Math.max(0,data.xp-refund);
+ if(mid){
+  data.achievements=data.achievements.filter(x=>x.milestoneId!==mid);
+  data.milestones=data.milestones.filter(m=>m.id!==mid);
+  data.transactions=data.transactions.filter(t=>t.milestoneId!==mid);
+ }else{
+  data.achievements.splice(idx,1);
+ }
+ save();
+}
 function saveProfile(){data.profile=document.getElementById('settingName').value.trim()||'My Profile';save();alert('Profile saved.')}
 function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='fieldnote-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)}
 function importData(e){
