@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fieldnote-rpg-v2.3.1';
+const CACHE_NAME = 'fieldnote-rpg-v2.5.0';
 const ASSETS = [
   './',
   './index.html',
