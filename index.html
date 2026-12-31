@@ -26,8 +26,8 @@ h1{font-size:27px;line-height:1.15;margin:8px 0 5px;letter-spacing:-.04em}h2{fon
 .hero{background:linear-gradient(145deg,#20333d,#17232c);padding:20px}
 .xp{font-size:34px;font-weight:700;letter-spacing:-.04em;color:var(--gold);margin:7px 0}
 .progress{height:7px;border-radius:10px;background:#34434c;overflow:hidden}.progress span{display:block;height:100%;background:var(--gold);border-radius:10px;transition:width .25s ease}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
-.stat{background:#253640;border:1px solid transparent;border-radius:12px;padding:11px 9px;text-align:left;color:var(--text);width:100%;min-width:0;overflow:hidden;transition:border-color .15s,background .15s}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}
+.stat{background:#253640;border:1px solid transparent;border-radius:14px;padding:12px;text-align:left;color:var(--text);width:100%;min-width:0;overflow:hidden;transition:border-color .15s,background .15s}
 .stat:hover,.stat:focus-visible{border-color:var(--gold);background:#293c47;outline:none}
 .stat b{display:block;font-size:23px;margin:2px 0 1px;letter-spacing:-.03em}
 .stat small{color:var(--muted);font-size:11px;letter-spacing:.08em}
@@ -63,6 +63,12 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .trend-box small{display:block;font-size:10px;letter-spacing:.08em;color:var(--muted)}
 .trend-box b{display:block;font-size:15px;margin-top:2px}
 .trend-up{color:var(--teal)}.trend-down{color:var(--red)}.trend-flat{color:var(--muted)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#101b23;border:1px solid var(--line);border-radius:12px;padding:4px;margin:14px 0 6px}
+.seg button{border:0;background:transparent;color:var(--muted);padding:8px 10px;border-radius:9px;font-size:13px;font-weight:600}
+.seg button.active{background:var(--panel2);color:var(--gold)}
+.mstep{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.mstep .btn{min-width:34px;padding:6px 10px;text-align:center}
+.mstep .cnt{min-width:36px;text-align:center;font-size:13px;font-weight:700;color:var(--gold)}
 @media(min-width:600px){.app{padding-left:24px;padding-right:24px}.stats{gap:12px}.card{padding:19px}}
 </style>
 </head>
@@ -76,8 +82,10 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
   <div class="xp" id="totalXp">0 XP</div><div class="row sub"><span id="levelText">Level 1</span><span id="nextText">0 / 250 XP</span></div>
   <div class="progress" style="margin-top:8px"><span id="xpBar" style="width:0%"></span></div>
   <div class="stats" id="statCards"></div>
-  <div class="mini" style="margin-top:8px;text-align:center">Tap INT, STR, or END to log assessments</div>
+  <div class="mini" style="margin-top:8px;text-align:center">Tap any stat card to view details or log assessments</div>
  </div>
+ <div class="section-head"><h2>Today &amp; this week</h2><button class="btn" onclick="openMissionsTab()">Missions</button></div>
+ <div class="card" id="missionQuickList"></div>
  <div class="section-head"><h2>Current focus</h2><button class="btn" onclick="go('milestones')">View all</button></div>
  <div class="card" id="focusList"></div>
  <div class="section-head"><h2>Recent achievements</h2><button class="btn" onclick="go('achievements')">History</button></div>
@@ -87,7 +95,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 <section class="view" id="attribute">
  <div class="actions" style="margin-top:0;margin-bottom:10px"><button class="btn sm" onclick="go('dashboard')">← Back to Overview</button></div>
  <div class="card hero" id="attrHero"></div>
- <div class="actions"><button class="btn primary" onclick="openAssessmentForm()">+ Log assessment</button></div>
+ <div class="actions" id="attrPrimaryAction"><button class="btn primary" onclick="openAssessmentForm()">+ Log assessment</button></div>
  <div class="card" id="assessmentForm" style="display:none">
   <h2 id="assessFormTitle">Log assessment</h2>
   <label>Benchmark / Test</label>
@@ -133,7 +141,9 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 </section>
 
 <section class="view" id="milestones">
- <div class="eyebrow">PROGRESS & EVIDENCE</div><h1>Milestones</h1><p class="sub">Define a meaningful result and the evidence required to verify it.</p>
+ <div class="eyebrow">PROGRESS &amp; EVIDENCE</div><h1>Milestones</h1><p class="sub">Big verified outcomes, supported by small weekly and daily missions.</p>
+ <div class="seg"><button type="button" id="tabMilestones" class="active" onclick="setMileTab('milestones')">Milestones</button><button type="button" id="tabMissions" onclick="setMileTab('missions')">Missions</button></div>
+ <div id="milestonesPanel">
  <div class="actions"><button class="btn primary" onclick="openNewMilestoneForm()">+ Add milestone</button></div>
  <div class="card" id="verifyMilestoneForm" style="display:none">
   <h2>Verify milestone</h2>
@@ -156,6 +166,25 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
   <div class="formrow"><div><label>Source / Assessor (optional)</label><input id="mileSource" placeholder="e.g. Self, Exam body"></div><div><label>Target result (optional)</label><input id="mileResult" placeholder="e.g. Band 7.0, Pass"></div></div>
   <div class="actions"><button class="btn primary" id="mileSaveBtn" onclick="saveMilestone()">Save milestone</button><button class="btn ghost" onclick="cancelMilestoneForm()">Cancel</button></div>
  </div>
+ </div>
+ <div id="missionsPanel" style="display:none">
+  <div class="actions"><button class="btn primary" onclick="openNewMissionForm()">+ Add mission</button></div>
+  <div class="card" id="missionList"></div>
+  <div class="card" id="missionForm" style="display:none">
+   <h2 id="missionFormTitle">New mission</h2>
+   <label>Mission</label><input id="missTitle" placeholder="e.g. Practice calculus">
+   <div class="formrow">
+    <div><label>Cadence</label><select id="missCadence" onchange="onMissionCadenceChange()"><option value="weekly">Weekly</option><option value="daily">Daily</option></select></div>
+    <div id="missTargetWrap"><label>Target per week</label><input id="missTarget" type="number" min="1" max="14" value="3"></div>
+   </div>
+   <div class="formrow">
+    <div><label>Linked milestone</label><select id="missMilestone" onchange="suggestMissionXp()"></select></div>
+    <div><label id="missXpLabel">XP per full week</label><input id="missXp" type="number" min="1" value="20"></div>
+   </div>
+   <div class="mini" style="margin-top:6px" id="missXpHint">Weekly default: 10% of linked milestone XP (proportional credit for partial weeks).</div>
+   <div class="actions"><button class="btn primary" id="missSaveBtn" onclick="saveMission()">Save mission</button><button class="btn ghost" onclick="cancelMissionForm()">Cancel</button></div>
+  </div>
+ </div>
 </section>
 
 <section class="view" id="achievements">
@@ -168,7 +197,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
  <div class="card"><h2>Profile</h2><label>Display name</label><input id="settingName" placeholder="My Profile"><div class="actions"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
  <div class="card" id="installCard" style="display:none"><h2>Install app</h2><p class="notice">Add Fieldnote to your home screen for full-screen offline access.</p><div class="actions"><button class="btn primary" onclick="installApp()">Install on device</button></div></div>
  <div class="card"><h2>Data & backup</h2><p class="notice">Your data is stored in this browser on this device. Export a backup regularly, especially before clearing browser data or changing phones.</p><div class="actions"><button class="btn primary" onclick="exportData()">Export backup</button><button class="btn" onclick="document.getElementById('importFile').click()">Import backup</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div></div>
- <div class="card"><h2>System principles</h2><p class="notice">XP rewards verified milestones using a growing level curve (250 XP for L2, +150 XP per level). Attribute scores (0–100) and humble levels (L1–L6) come strictly from logged assessments, never from XP. Inactivity never reduces your score.</p><div class="mini" style="margin-top:8px">Version 2.5.0</div><hr><button class="btn ghost" onclick="resetData()" style="color:var(--red)">Reset all local data</button></div>
+ <div class="card"><h2>System principles</h2><p class="notice">XP rewards verified milestones using a growing level curve (250 XP for L2, +150 XP per level). Weekly missions give 10% of a linked milestone's XP proportionally; daily missions give 25% of weekly (min 1 XP). INT, STR, and END come from assessments; DIS reflects rolling 30-day mission consistency.</p><div class="mini" style="margin-top:8px">Version 2.6.0</div><hr><button class="btn ghost" onclick="resetData()" style="color:var(--red)">Reset all local data</button></div>
 </section>
 </div>
 <nav><div class="navinner">
@@ -186,13 +215,16 @@ const defaults={
  attributes:[
   {code:'INT',name:'Intelligence',score:null},
   {code:'STR',name:'Strength',score:null},
-  {code:'END',name:'Endurance',score:null}
+  {code:'END',name:'Endurance',score:null},
+  {code:'DIS',name:'Discipline',score:null}
  ],
  skills:[],
  milestones:[],
  achievements:[],
  transactions:[],
- assessments:[]
+ assessments:[],
+ missions:[],
+ missionLogs:[]
 };
 
 const LEVEL_NAMES=['Unassessed','Foundation','Elementary','Intermediate','Advanced','Proficient','Expert'];
@@ -227,6 +259,12 @@ const ATTR_CONFIG={
    {id:'language',label:'English Reading / Language'},
    {id:'numerical',label:'Numerical / Quantitative'}
   ]
+ },
+ DIS:{
+  code:'DIS',
+  name:'Discipline',
+  desc:'Rolling 30-day completion rate across your active weekly and daily missions.',
+  types:[]
  }
 };
 
@@ -259,8 +297,10 @@ const INT_PRESETS={
 };
 
 let activeAttr='STR';
+let activeMileTab='milestones';
 let editingSkillId=null;
 let editingMilestoneId=null;
+let editingMissionId=null;
 let verifyingMilestoneId=null;
 const SUGGESTED_XP={C:100,B:200,A:400,S:750};
 
@@ -287,11 +327,14 @@ function normalizeData(raw){
   }));
  }
  if(!base.attributes.length)base.attributes=cloneDefaults().attributes;
+ if(!base.attributes.some(a=>a.code==='DIS'))base.attributes.push({code:'DIS',name:'Discipline',score:null});
  base.skills=Array.isArray(raw.skills)?raw.skills.filter(s=>s&&typeof s==='object'&&s.id&&s.name):[];
  base.milestones=Array.isArray(raw.milestones)?raw.milestones.filter(m=>m&&typeof m==='object'&&m.id&&m.name):[];
  base.achievements=Array.isArray(raw.achievements)?raw.achievements.filter(a=>a&&typeof a==='object'&&a.name):[];
  base.transactions=Array.isArray(raw.transactions)?raw.transactions.filter(t=>t&&typeof t==='object'&&t.milestoneId):[];
  base.assessments=Array.isArray(raw.assessments)?raw.assessments.filter(x=>x&&typeof x==='object'&&x.id&&x.attr&&x.type):[];
+ base.missions=Array.isArray(raw.missions)?raw.missions.filter(m=>m&&typeof m==='object'&&m.id&&m.title):[];
+ base.missionLogs=Array.isArray(raw.missionLogs)?raw.missionLogs.filter(l=>l&&typeof l==='object'&&l.missionId&&l.periodKey):[];
  return base;
 }
 
@@ -377,7 +420,78 @@ function epley(weight,reps){
  return r===1?w:w*(1+r/30);
 }
 
+function localIsoDate(d){
+ const dt=d||new Date();
+ const y=dt.getFullYear();
+ const m=String(dt.getMonth()+1).padStart(2,'0');
+ const day=String(dt.getDate()).padStart(2,'0');
+ return `${y}-${m}-${day}`;
+}
+function parseIsoLocal(iso){
+ const [y,m,d]=(iso||'').split('-').map(Number);
+ return new Date(y,m-1,d);
+}
+function addDaysIso(iso,days){
+ const dt=parseIsoLocal(iso);
+ dt.setDate(dt.getDate()+days);
+ return localIsoDate(dt);
+}
+function weekStartIso(dateOrIso){
+ const dt=typeof dateOrIso==='string'?parseIsoLocal(dateOrIso):new Date(dateOrIso.getTime());
+ const dow=dt.getDay();
+ const diff=(dow===0?-6:1-dow);
+ dt.setDate(dt.getDate()+diff);
+ return localIsoDate(dt);
+}
+function currentPeriodKey(cadence){
+ return cadence==='daily'?localIsoDate():weekStartIso(new Date());
+}
+function getMissionLog(missionId,periodKey){
+ return data.missionLogs.find(l=>l.missionId===missionId&&l.periodKey===periodKey)||null;
+}
+function getMissionCount(missionId,periodKey){
+ return getMissionLog(missionId,periodKey)?.count||0;
+}
+function expectedMissionXp(count,target,xpPerPeriod){
+ if(!(target>0)||!(xpPerPeriod>0))return 0;
+ return Math.round((Math.min(count,target)/target)*xpPerPeriod);
+}
+function computeDisAt(refIso){
+ const endIso=refIso||localIsoDate();
+ const startIso=addDaysIso(endIso,-29);
+ let planned=0, done=0;
+ data.missions.forEach(m=>{
+  const created=m.createdIso||endIso;
+  if(created>endIso)return;
+  if(m.cadence==='daily'){
+   let cur=created>startIso?created:startIso;
+   while(cur<=endIso){
+    planned+=1;
+    done+=Math.min(1,getMissionCount(m.id,cur));
+    cur=addDaysIso(cur,1);
+   }
+  }else{
+   const target=Math.max(1,Number(m.targetPerPeriod)||1);
+   let w=weekStartIso(created>startIso?created:startIso);
+   const endW=weekStartIso(endIso);
+   while(w<=endW){
+    planned+=target;
+    done+=Math.min(target,getMissionCount(m.id,w));
+    w=addDaysIso(w,7);
+   }
+  }
+ });
+ if(!planned)return {score:null,planned:0,done:0};
+ const score=Math.max(0,Math.min(100,Math.round((done/planned)*100)));
+ return {score,planned,done};
+}
+
 function computeAttr(code){
+ if(code==='DIS'){
+  const dis=computeDisAt(localIsoDate());
+  const tier=tierForScore(dis.score);
+  return {code,name:'Discipline',score:dis.score,level:tier.level,levelLabel:tier.label,latestByType:{},lastDate:dis.planned?'Rolling 30 days':'',lastIso:'',planned:dis.planned,done:dis.done};
+ }
  const entries=data.assessments.filter(x=>x.attr===code);
  const latestByType={};
  let lastDate='';
@@ -399,6 +513,7 @@ function computeAttr(code){
 }
 
 function attrScoreAt(code,cutoffIso){
+ if(code==='DIS')return computeDisAt(cutoffIso).score;
  const entries=data.assessments.filter(x=>x.attr===code&&(x.isoDate||'')<=cutoffIso);
  const latestByType={};
  entries.forEach(e=>{
@@ -441,7 +556,19 @@ function go(id){
  const navTarget=id==='attribute'?'dashboard':id;
  document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.go===navTarget));
  window.scrollTo({top:0,behavior:'smooth'});
- if(id==='milestones')fillSkillSelect();
+ if(id==='milestones'){fillSkillSelect();fillMissionMilestoneSelect();setMileTab(activeMileTab);}
+}
+function setMileTab(tab){
+ activeMileTab=tab==='missions'?'missions':'milestones';
+ document.getElementById('tabMilestones').classList.toggle('active',activeMileTab==='milestones');
+ document.getElementById('tabMissions').classList.toggle('active',activeMileTab==='missions');
+ document.getElementById('milestonesPanel').style.display=activeMileTab==='milestones'?'block':'none';
+ document.getElementById('missionsPanel').style.display=activeMileTab==='missions'?'block':'none';
+ if(activeMileTab==='missions')fillMissionMilestoneSelect();
+}
+function openMissionsTab(){
+ activeMileTab='missions';
+ go('milestones');
 }
 function openAttr(code){
  activeAttr=code;
@@ -451,6 +578,20 @@ function openAttr(code){
 }
 function showForm(id){document.getElementById(id).style.display='block';if(id==='milestoneForm')fillSkillSelect()}
 function hideForm(id){document.getElementById(id).style.display='none'}
+
+function renderMissionRow(m,compact){
+ const pk=currentPeriodKey(m.cadence);
+ const count=getMissionCount(m.id,pk);
+ const target=m.cadence==='daily'?1:Math.max(1,Number(m.targetPerPeriod)||1);
+ const unit=m.cadence==='daily'?'/day':'/wk';
+ const msName=m.milestoneId?(data.milestones.find(x=>x.id===m.milestoneId)?.name||'Linked milestone'):'General';
+ const controls=m.cadence==='daily'
+  ?`<button type="button" class="btn sm ${count>=1?'primary':''}" onclick="stepMission('${esc(m.id)}',${count>=1?-1:1})">${count>=1?'✓ Done':'Mark'}</button>`
+  :`<div class="mstep"><button type="button" class="btn sm" ${count<=0?'disabled':''} onclick="stepMission('${esc(m.id)}',-1)">−</button><span class="cnt">${count}/${target}</span><button type="button" class="btn sm ${count>=target?'':'primary'}" ${count>=target?'disabled':''} onclick="stepMission('${esc(m.id)}',1)">+</button></div>`;
+ const meta=`${m.cadence==='daily'?'Daily':'Weekly'} · +${esc(m.xpPerPeriod)} XP${unit} · ${esc(msName)}`;
+ const extra=compact?'':`<div class="actions" style="margin-top:8px"><button class="btn sm" onclick="editMission('${esc(m.id)}')">Edit</button><button class="btn ghost sm" style="color:var(--red)" onclick="deleteMission('${esc(m.id)}')">Delete</button></div>`;
+ return `<div class="item"><div class="row"><div style="min-width:0"><b>${esc(m.title)}</b><div class="mini">${meta}</div></div>${controls}</div>${extra}</div>`;
+}
 
 function render(){
  const info=levelInfo(data.xp);
@@ -466,6 +607,19 @@ function render(){
   const c=computeAttr(a.code);
   return `<button type="button" class="stat" onclick="openAttr('${esc(a.code)}')"><small>${esc(a.code)}</small><b>${c.score==null?'—':c.score}</b><div class="mini">${esc(a.name)}</div><span class="lvl-badge">${c.level?'LVL '+c.level:'LVL 0'}</span></button>`;
  }).join('');
+
+ const mq=document.getElementById('missionQuickList');
+ if(mq){
+  mq.innerHTML=data.missions.length
+   ?data.missions.map(m=>renderMissionRow(m,true)).join('')
+   :`<div class="empty">No missions yet. Add a small weekly or daily habit to build steady XP and DIS.</div><div class="actions" style="margin-top:6px"><button class="btn sm primary" onclick="openMissionsTab();openNewMissionForm()">+ Add mission</button></div>`;
+ }
+ const ml=document.getElementById('missionList');
+ if(ml){
+  ml.innerHTML=data.missions.length
+   ?data.missions.map(m=>renderMissionRow(m,false)).join('')
+   :`<div class="empty">No missions yet. Link a weekly (10% XP) or daily (2.5% XP) habit to any milestone.</div>`;
+ }
 
  const active=data.milestones.filter(m=>!m.done);
  document.getElementById('focusList').innerHTML=active.length?active.slice(0,3).map(m=>`<div class="item"><div class="row"><b>${esc(m.name)}</b><span class="tag">${esc(m.xp)} XP</span></div><div class="mini">${esc(skillName(m.skillId))} · Evidence ${esc(m.evidenceClass)}</div></div>`).join(''):'<div class="empty">No active milestones. Add one to define your next meaningful achievement.</div>';
@@ -509,18 +663,37 @@ function renderAttrView(){
  const cfg=ATTR_CONFIG[activeAttr];
  if(!cfg)return;
  const c=computeAttr(activeAttr);
+ const isDis=activeAttr==='DIS';
  const trends=attrTrends(activeAttr,c.score);
  const trendHtml=`<div class="trend-grid">`+trends.map(t=>{
   const f=fmtDelta(t.delta);
   return `<div class="trend-box"><small>${t.label} TREND</small><b class="${f.cls}">${f.text}</b></div>`;
  }).join('')+`</div>`;
+ document.getElementById('attrPrimaryAction').style.display=isDis?'none':'flex';
  document.getElementById('attrHero').innerHTML=
-  `<div class="eyebrow">ATTRIBUTE ASSESSMENT · ${esc(cfg.code)}</div>`+
+  `<div class="eyebrow">ATTRIBUTE ${isDis?'CONSISTENCY':'ASSESSMENT'} · ${esc(cfg.code)}</div>`+
   `<h1>${esc(cfg.name)}</h1>`+
   `<div class="sub">${esc(cfg.desc)}</div>`+
   `<div class="score-line"><span class="big">${c.score==null?'—':c.score}</span><span class="of">${c.score==null?'Unassessed':'/ 100'}</span><span class="tag gold">${c.level?'L'+c.level+' · '+esc(c.levelLabel):'L0 · Unassessed'}</span></div>`+
-  `<div class="mini">${c.lastDate?'Last tested: '+esc(c.lastDate)+' · Inactivity never lowers your score.':'No assessments logged yet.'}</div>`+
+  `<div class="mini">${isDis?(c.planned?`${c.done} / ${c.planned} planned mission reps completed in the last 30 days.`:'Add a weekly or daily mission to start tracking Discipline.'):(c.lastDate?'Last tested: '+esc(c.lastDate)+' · Inactivity never lowers your score.':'No assessments logged yet.')}</div>`+
   trendHtml;
+
+ if(isDis){
+  document.getElementById('attrBenchmarks').innerHTML=data.missions.length
+   ?data.missions.map(m=>renderMissionRow(m,true)).join('')+`<div class="actions"><button class="btn sm" onclick="openMissionsTab()">Manage missions</button></div>`
+   :`<div class="empty">No active missions yet.</div><div class="actions"><button class="btn sm primary" onclick="openMissionsTab();openNewMissionForm()">+ Add mission</button></div>`;
+  const recentLogs=data.missionLogs.slice().sort((a,b)=>(b.periodKey||'').localeCompare(a.periodKey||'')).slice(0,15);
+  document.getElementById('attrHistory').innerHTML=recentLogs.length
+   ?recentLogs.map(l=>{
+     const m=data.missions.find(x=>x.id===l.missionId);
+     const title=m?m.title:'Removed mission';
+     const target=m?(m.cadence==='daily'?1:Math.max(1,Number(m.targetPerPeriod)||1)):l.count;
+     const periodLabel=m&&m.cadence==='daily'?l.periodKey:'Week of '+l.periodKey;
+     return `<div class="item"><div class="row"><div><b>${esc(title)}</b><div class="mini">${esc(periodLabel)} · ${l.count} / ${target} reps</div></div><span class="tag">+${l.awardedXp||0} XP</span></div></div>`;
+    }).join('')
+   :`<div class="empty">Your mission check-in history will appear here.</div>`;
+  return;
+ }
 
  document.getElementById('attrBenchmarks').innerHTML=cfg.types.map(t=>{
   const latest=c.latestByType[t.id];
@@ -746,6 +919,115 @@ function deleteSkill(id){
  if(editingSkillId===id)cancelSkillForm();
  save();
 }
+function fillMissionMilestoneSelect(){
+ const s=document.getElementById('missMilestone');
+ if(!s)return;
+ const prev=s.value;
+ s.innerHTML='<option value="">General / not linked</option>'+data.milestones.filter(m=>!m.done).map(m=>`<option value="${esc(m.id)}">${esc(m.name)} (${esc(m.xp)} XP)</option>`).join('');
+ if(prev&&[...s.options].some(o=>o.value===prev))s.value=prev;
+}
+function onMissionCadenceChange(){
+ const cad=document.getElementById('missCadence').value;
+ document.getElementById('missTargetWrap').style.display=cad==='weekly'?'block':'none';
+ document.getElementById('missXpLabel').textContent=cad==='weekly'?'XP per full week':'XP per day';
+ document.getElementById('missXpHint').textContent=cad==='weekly'
+  ?'Weekly default: 10% of linked milestone XP (proportional credit for partial weeks).'
+  :'Daily default: 25% of weekly (2.5% of milestone XP, rounded, min 1 XP).';
+ if(!editingMissionId)suggestMissionXp();
+}
+function suggestMissionXp(){
+ if(editingMissionId)return;
+ const cad=document.getElementById('missCadence').value;
+ const mid=document.getElementById('missMilestone').value;
+ const m=mid?data.milestones.find(x=>x.id===mid):null;
+ if(m){
+  const base=Number(m.xp)||100;
+  const xp=cad==='weekly'?Math.max(1,Math.round(base*0.1)):Math.max(1,Math.round(base*0.025));
+  document.getElementById('missXp').value=String(xp);
+ }else{
+  document.getElementById('missXp').value=cad==='weekly'?'20':'5';
+ }
+}
+function openNewMissionForm(){
+ editingMissionId=null;
+ fillMissionMilestoneSelect();
+ document.getElementById('missionFormTitle').textContent='New mission';
+ document.getElementById('missSaveBtn').textContent='Save mission';
+ document.getElementById('missTitle').value='';
+ document.getElementById('missCadence').value='weekly';
+ document.getElementById('missTarget').value='3';
+ document.getElementById('missMilestone').value='';
+ onMissionCadenceChange();
+ showForm('missionForm');
+ document.getElementById('missionForm').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function editMission(id){
+ const m=data.missions.find(x=>x.id===id);
+ if(!m)return;
+ editingMissionId=id;
+ fillMissionMilestoneSelect();
+ document.getElementById('missionFormTitle').textContent='Edit mission';
+ document.getElementById('missSaveBtn').textContent='Update mission';
+ document.getElementById('missTitle').value=m.title||'';
+ document.getElementById('missCadence').value=m.cadence||'weekly';
+ document.getElementById('missTarget').value=String(m.targetPerPeriod||3);
+ document.getElementById('missMilestone').value=m.milestoneId||'';
+ document.getElementById('missXp').value=String(m.xpPerPeriod||1);
+ onMissionCadenceChange();
+ showForm('missionForm');
+ document.getElementById('missionForm').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function cancelMissionForm(){
+ editingMissionId=null;
+ hideForm('missionForm');
+}
+function saveMission(){
+ const title=document.getElementById('missTitle').value.trim();
+ if(!title)return alert('Enter a mission name.');
+ const cadence=document.getElementById('missCadence').value==='daily'?'daily':'weekly';
+ const targetPerPeriod=cadence==='daily'?1:Math.max(1,Math.min(14,Math.floor(Number(document.getElementById('missTarget').value)||1)));
+ const milestoneId=document.getElementById('missMilestone').value;
+ const xpPerPeriod=Math.max(1,Math.floor(Number(document.getElementById('missXp').value)||1));
+ if(editingMissionId){
+  const m=data.missions.find(x=>x.id===editingMissionId);
+  if(m){m.title=title;m.cadence=cadence;m.targetPerPeriod=targetPerPeriod;m.milestoneId=milestoneId;m.xpPerPeriod=xpPerPeriod;}
+ }else{
+  data.missions.push({id:makeId(),title,cadence,targetPerPeriod,milestoneId,xpPerPeriod,createdIso:localIsoDate()});
+ }
+ editingMissionId=null;
+ hideForm('missionForm');
+ save();
+}
+function deleteMission(id){
+ const m=data.missions.find(x=>x.id===id);
+ if(!m)return;
+ if(!confirm(`Delete mission "${m.title}"? Earned XP will stay in your total.`))return;
+ data.missions=data.missions.filter(x=>x.id!==id);
+ data.missionLogs=data.missionLogs.filter(l=>l.missionId!==id);
+ if(editingMissionId===id)cancelMissionForm();
+ save();
+}
+function stepMission(id,delta){
+ const m=data.missions.find(x=>x.id===id);
+ if(!m)return;
+ const pk=currentPeriodKey(m.cadence);
+ const target=m.cadence==='daily'?1:Math.max(1,Number(m.targetPerPeriod)||1);
+ const fullXp=Math.max(1,Math.floor(Number(m.xpPerPeriod)||1));
+ let log=getMissionLog(id,pk);
+ if(!log){
+  log={id:makeId(),missionId:id,periodKey:pk,count:0,awardedXp:0};
+  data.missionLogs.push(log);
+ }
+ const nextCount=Math.max(0,Math.min(target,log.count+delta));
+ if(nextCount===log.count)return;
+ const nextAwarded=expectedMissionXp(nextCount,target,fullXp);
+ const xpDelta=nextAwarded-log.awardedXp;
+ log.count=nextCount;
+ log.awardedXp=nextAwarded;
+ data.xp=Math.max(0,data.xp+xpDelta);
+ save();
+}
+
 function fillSkillSelect(){let s=document.getElementById('mileSkill');s.innerHTML='<option value="">General / not linked</option>'+data.skills.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}
 function suggestMilestoneXp(){
  if(editingMilestoneId)return;
