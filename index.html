@@ -107,11 +107,22 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 <section class="view" id="skills">
  <div class="eyebrow">COMPETENCY MAP</div><h1>Skills</h1><p class="sub">A record of what you can demonstrate, not simply what you have spent time on.</p>
  <div class="actions"><button class="btn primary" onclick="openNewSkillForm()">+ Add skill</button></div>
- <div class="card" id="skillList"></div>
+ <div id="skillList"></div>
  <div class="card" id="skillForm" style="display:none">
   <h2 id="skillFormTitle">New skill</h2><label>Skill name</label><input id="skillName" placeholder="e.g. Financial statement analysis">
-  <label>Category</label><input id="skillCategory" placeholder="e.g. Finance & Economics">
+  <label>Category</label><input id="skillCategory" list="categorySuggestions" placeholder="e.g. Finance & Economics">
+  <datalist id="categorySuggestions">
+   <option value="Physical & Sports"></option>
+   <option value="Language"></option>
+   <option value="Technical & Science"></option>
+   <option value="Business & Management"></option>
+   <option value="Finance & Economics"></option>
+   <option value="Social & Communication"></option>
+   <option value="Creative & Arts"></option>
+   <option value="Academic & Research"></option>
+  </datalist>
   <label>Current level (optional)</label><select id="skillLevel"><option value="0">Not assessed</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+  <label>Progression criteria (optional)</label><textarea id="skillCriteria" placeholder="What defines Level 1 → Level 6 for this skill?"></textarea>
   <div class="actions"><button class="btn primary" id="skillSaveBtn" onclick="saveSkill()">Save skill</button><button class="btn ghost" onclick="cancelSkillForm()">Cancel</button></div>
  </div>
 </section>
@@ -152,7 +163,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
  <div class="card"><h2>Profile</h2><label>Display name</label><input id="settingName" placeholder="My Profile"><div class="actions"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
  <div class="card" id="installCard" style="display:none"><h2>Install app</h2><p class="notice">Add Fieldnote to your home screen for full-screen offline access.</p><div class="actions"><button class="btn primary" onclick="installApp()">Install on device</button></div></div>
  <div class="card"><h2>Data & backup</h2><p class="notice">Your data is stored in this browser on this device. Export a backup regularly, especially before clearing browser data or changing phones.</p><div class="actions"><button class="btn primary" onclick="exportData()">Export backup</button><button class="btn" onclick="document.getElementById('importFile').click()">Import backup</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div></div>
- <div class="card"><h2>System principles</h2><p class="notice">XP rewards verified milestones using a growing level curve (250 XP for L2, +150 XP per level). Attribute scores (0–100) and humble levels (L1–L6) come strictly from logged assessments, never from XP. Inactivity never reduces your score.</p><div class="mini" style="margin-top:8px">Version 2.3.1</div><hr><button class="btn ghost" onclick="resetData()" style="color:var(--red)">Reset all local data</button></div>
+ <div class="card"><h2>System principles</h2><p class="notice">XP rewards verified milestones using a growing level curve (250 XP for L2, +150 XP per level). Attribute scores (0–100) and humble levels (L1–L6) come strictly from logged assessments, never from XP. Inactivity never reduces your score.</p><div class="mini" style="margin-top:8px">Version 2.4.0</div><hr><button class="btn ghost" onclick="resetData()" style="color:var(--red)">Reset all local data</button></div>
 </section>
 </div>
 <nav><div class="navinner">
@@ -422,7 +433,32 @@ function render(){
  const active=data.milestones.filter(m=>!m.done);
  document.getElementById('focusList').innerHTML=active.length?active.slice(0,3).map(m=>`<div class="item"><div class="row"><b>${esc(m.name)}</b><span class="tag">${esc(m.xp)} XP</span></div><div class="mini">${esc(skillName(m.skillId))} · Evidence ${esc(m.evidenceClass)}</div></div>`).join(''):'<div class="empty">No active milestones. Add one to define your next meaningful achievement.</div>';
  document.getElementById('recentList').innerHTML=data.achievements.length?data.achievements.slice(-3).reverse().map(a=>`<div class="item"><b>${esc(a.name)}</b><div class="mini">${esc(a.date)} · +${esc(a.xp)} XP</div></div>`).join(''):'<div class="empty">No achievements recorded yet.</div>';
- document.getElementById('skillList').innerHTML=data.skills.length?data.skills.map(s=>`<div class="item"><div class="row"><div><b>${esc(s.name)}</b><div class="mini">${esc(s.category||'Uncategorized')}</div></div><span class="tag">${s.level?`Level ${s.level}`:'Unassessed'}</span></div><div class="mini">${data.milestones.filter(m=>m.skillId===s.id&&m.done).length} / ${data.milestones.filter(m=>m.skillId===s.id).length} milestones completed</div><div class="actions" style="margin-top:8px"><button class="btn sm" onclick="editSkill('${esc(s.id)}')">Edit</button><button class="btn ghost sm" style="color:var(--red)" onclick="deleteSkill('${esc(s.id)}')">Delete</button></div></div>`).join(''):'<div class="empty">No skills yet. Add a skill branch to begin.</div>';
+ function renderSkillItem(s){
+  const total=data.milestones.filter(m=>m.skillId===s.id).length;
+  const done=data.milestones.filter(m=>m.skillId===s.id&&m.done).length;
+  const pct=total?Math.round((done/total)*100):0;
+  return `<div class="item"><div class="row"><div><b>${esc(s.name)}</b><div class="mini">${done} / ${total} milestones completed</div></div><span class="tag">${s.level?`Level ${s.level}`:'Unassessed'}</span></div>${total?`<div class="progress" style="margin-top:8px;height:5px"><span style="width:${pct}%"></span></div>`:''}${s.criteria?`<p class="notice" style="margin:8px 0 0">${esc(s.criteria)}</p>`:''}<div class="actions" style="margin-top:8px"><button class="btn sm" onclick="editSkill('${esc(s.id)}')">Edit</button><button class="btn ghost sm" style="color:var(--red)" onclick="deleteSkill('${esc(s.id)}')">Delete</button></div></div>`;
+ }
+ const skillBox=document.getElementById('skillList');
+ if(!data.skills.length){
+  skillBox.innerHTML='<div class="card"><div class="empty">No skills yet. Add a skill branch to begin.</div></div>';
+ }else{
+  const groups={};
+  data.skills.forEach(s=>{
+   const cat=(s.category||'').trim()||'Uncategorized';
+   if(!groups[cat])groups[cat]=[];
+   groups[cat].push(s);
+  });
+  const sortedCats=Object.keys(groups).sort((a,b)=>{
+   if(a==='Uncategorized')return 1;
+   if(b==='Uncategorized')return -1;
+   return a.localeCompare(b);
+  });
+  skillBox.innerHTML=sortedCats.map(cat=>
+   `<div class="section-head" style="margin:18px 2px 6px"><div class="eyebrow">${esc(cat.toUpperCase())}</div><div class="mini">${groups[cat].length}</div></div>`+
+   `<div class="card" style="margin-top:4px">${groups[cat].map(renderSkillItem).join('')}</div>`
+  ).join('');
+ }
  document.getElementById('milestoneList').innerHTML=data.milestones.length?data.milestones.map(m=>`<div class="item"><div class="row"><b style="${m.done?'text-decoration:line-through;color:var(--muted)':''}">${esc(m.name)}</b><span class="tag">${m.done?'Completed':esc(m.xp)+' XP'}</span></div><div class="mini">${esc(skillName(m.skillId))} · Class ${esc(m.evidenceClass)}${m.source?' · '+esc(m.source):''}${m.result?' · Result: '+esc(m.result):''}</div>${m.requirement?`<p class="notice">${esc(m.requirement)}</p>`:''}${m.note?`<div class="mini" style="margin-top:4px">${esc(m.note)}</div>`:''}${m.done?`<div class="row" style="margin-top:6px"><div class="mini">Verified ${esc(m.date||'')}</div><button class="btn ghost sm" style="color:var(--red)" onclick="deleteMilestone('${esc(m.id)}')">Delete</button></div>`:`<div class="actions"><button class="btn primary" onclick="completeMilestone('${esc(m.id)}')">Mark as achieved</button><button class="btn" onclick="editMilestone('${esc(m.id)}')">Edit</button><button class="btn ghost" style="color:var(--red)" onclick="deleteMilestone('${esc(m.id)}')">Delete</button></div>`}</div>`).join(''):'<div class="empty">No milestones defined. Add a measurable outcome and its evidence requirement.</div>';
  document.getElementById('achievementList').innerHTML=data.achievements.length?data.achievements.map((a,idx)=>({a,idx})).reverse().map(({a,idx})=>`<div class="item"><div class="row"><b>${esc(a.name)}</b><span class="tag">+${esc(a.xp)} XP</span></div><div class="mini">${esc(a.date)} · ${esc(a.evidenceClass)} evidence · ${esc(a.skill)}${a.source?' · '+esc(a.source):''}${a.result?' · Result: '+esc(a.result):''}</div>${a.requirement?`<p class="notice">${esc(a.requirement)}</p>`:''}${a.note?`<div class="mini" style="margin-top:4px">${esc(a.note)}</div>`:''}<div class="actions" style="margin-top:8px"><button class="btn ghost sm" style="color:var(--red)" onclick="deleteAchievement(${idx})">Delete</button></div></div>`).join(''):'<div class="empty">Completed milestones will appear here with their evidence details.</div>';
  document.getElementById('settingName').value=data.profile;
@@ -613,6 +649,7 @@ function openNewSkillForm(){
  document.getElementById('skillName').value='';
  document.getElementById('skillCategory').value='';
  document.getElementById('skillLevel').value='0';
+ document.getElementById('skillCriteria').value='';
  showForm('skillForm');
  document.getElementById('skillForm').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -625,6 +662,7 @@ function editSkill(id){
  document.getElementById('skillName').value=s.name||'';
  document.getElementById('skillCategory').value=s.category||'';
  document.getElementById('skillLevel').value=String(s.level||0);
+ document.getElementById('skillCriteria').value=s.criteria||'';
  showForm('skillForm');
  document.getElementById('skillForm').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -637,16 +675,18 @@ function saveSkill(){
  if(!name)return alert('Enter a skill name.');
  const category=document.getElementById('skillCategory').value.trim();
  const level=Number(document.getElementById('skillLevel').value)||0;
+ const criteria=document.getElementById('skillCriteria').value.trim();
  if(editingSkillId){
   const s=data.skills.find(x=>x.id===editingSkillId);
-  if(s){s.name=name;s.category=category;s.level=level;}
+  if(s){s.name=name;s.category=category;s.level=level;s.criteria=criteria;}
  }else{
-  data.skills.push({id:makeId(),name,category,level});
+  data.skills.push({id:makeId(),name,category,level,criteria});
  }
  editingSkillId=null;
  document.getElementById('skillName').value='';
  document.getElementById('skillCategory').value='';
  document.getElementById('skillLevel').value='0';
+ document.getElementById('skillCriteria').value='';
  hideForm('skillForm');
  save();
 }
