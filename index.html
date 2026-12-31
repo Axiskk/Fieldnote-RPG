@@ -58,6 +58,11 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .score-line{display:flex;align-items:baseline;gap:10px;margin:6px 0 4px}
 .score-line .big{font-size:38px;font-weight:700;letter-spacing:-.04em;color:var(--gold)}
 .score-line .of{color:var(--muted);font-size:14px}
+.trend-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.trend-box{background:#15212a;border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center;min-width:0}
+.trend-box small{display:block;font-size:10px;letter-spacing:.08em;color:var(--muted)}
+.trend-box b{display:block;font-size:15px;margin-top:2px}
+.trend-up{color:var(--teal)}.trend-down{color:var(--red)}.trend-flat{color:var(--muted)}
 @media(min-width:600px){.app{padding-left:24px;padding-right:24px}.stats{gap:12px}.card{padding:19px}}
 </style>
 </head>
@@ -163,7 +168,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
  <div class="card"><h2>Profile</h2><label>Display name</label><input id="settingName" placeholder="My Profile"><div class="actions"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
  <div class="card" id="installCard" style="display:none"><h2>Install app</h2><p class="notice">Add Fieldnote to your home screen for full-screen offline access.</p><div class="actions"><button class="btn primary" onclick="installApp()">Install on device</button></div></div>
  <div class="card"><h2>Data & backup</h2><p class="notice">Your data is stored in this browser on this device. Export a backup regularly, especially before clearing browser data or changing phones.</p><div class="actions"><button class="btn primary" onclick="exportData()">Export backup</button><button class="btn" onclick="document.getElementById('importFile').click()">Import backup</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div></div>
- <div class="card"><h2>System principles</h2><p class="notice">XP rewards verified milestones using a growing level curve (250 XP for L2, +150 XP per level). Attribute scores (0–100) and humble levels (L1–L6) come strictly from logged assessments, never from XP. Inactivity never reduces your score.</p><div class="mini" style="margin-top:8px">Version 2.4.0</div><hr><button class="btn ghost" onclick="resetData()" style="color:var(--red)">Reset all local data</button></div>
+ <div class="card"><h2>System principles</h2><p class="notice">XP rewards verified milestones using a growing level curve (250 XP for L2, +150 XP per level). Attribute scores (0–100) and humble levels (L1–L6) come strictly from logged assessments, never from XP. Inactivity never reduces your score.</p><div class="mini" style="margin-top:8px">Version 2.5.0</div><hr><button class="btn ghost" onclick="resetData()" style="color:var(--red)">Reset all local data</button></div>
 </section>
 </div>
 <nav><div class="navinner">
@@ -393,6 +398,38 @@ function computeAttr(code){
  return {code,name:ATTR_CONFIG[code]?.name||code,score,level:tier.level,levelLabel:tier.label,latestByType,lastDate,lastIso};
 }
 
+function attrScoreAt(code,cutoffIso){
+ const entries=data.assessments.filter(x=>x.attr===code&&(x.isoDate||'')<=cutoffIso);
+ const latestByType={};
+ entries.forEach(e=>{
+  const prev=latestByType[e.type];
+  if(!prev||(e.isoDate||'')>=(prev.isoDate||'')){
+   latestByType[e.type]=e;
+  }
+ });
+ const vals=Object.values(latestByType).map(e=>Number(e.score)).filter(n=>Number.isFinite(n));
+ return vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):null;
+}
+
+function attrTrends(code,currentScore){
+ const now=new Date();
+ const windows=[{label:'1M',days:30},{label:'3M',days:90},{label:'6M',days:180}];
+ return windows.map(w=>{
+  const d=new Date(now.getTime()-w.days*86400000);
+  const cutoffIso=d.toISOString().slice(0,10);
+  const past=attrScoreAt(code,cutoffIso);
+  if(currentScore===null||past===null)return {label:w.label,delta:null};
+  return {label:w.label,delta:currentScore-past};
+ });
+}
+
+function fmtDelta(delta){
+ if(delta===null)return {text:'—',cls:'trend-flat'};
+ if(delta>0)return {text:'+'+delta,cls:'trend-up'};
+ if(delta<0)return {text:String(delta),cls:'trend-down'};
+ return {text:'0',cls:'trend-flat'};
+}
+
 function fmtTime(sec){
  const s=Math.max(0,Math.round(sec));
  const m=Math.floor(s/60), r=s%60;
@@ -472,12 +509,18 @@ function renderAttrView(){
  const cfg=ATTR_CONFIG[activeAttr];
  if(!cfg)return;
  const c=computeAttr(activeAttr);
+ const trends=attrTrends(activeAttr,c.score);
+ const trendHtml=`<div class="trend-grid">`+trends.map(t=>{
+  const f=fmtDelta(t.delta);
+  return `<div class="trend-box"><small>${t.label} TREND</small><b class="${f.cls}">${f.text}</b></div>`;
+ }).join('')+`</div>`;
  document.getElementById('attrHero').innerHTML=
   `<div class="eyebrow">ATTRIBUTE ASSESSMENT · ${esc(cfg.code)}</div>`+
   `<h1>${esc(cfg.name)}</h1>`+
   `<div class="sub">${esc(cfg.desc)}</div>`+
   `<div class="score-line"><span class="big">${c.score==null?'—':c.score}</span><span class="of">${c.score==null?'Unassessed':'/ 100'}</span><span class="tag gold">${c.level?'L'+c.level+' · '+esc(c.levelLabel):'L0 · Unassessed'}</span></div>`+
-  `<div class="mini">${c.lastDate?'Last tested: '+esc(c.lastDate)+' · Inactivity never lowers your score.':'No assessments logged yet.'}</div>`;
+  `<div class="mini">${c.lastDate?'Last tested: '+esc(c.lastDate)+' · Inactivity never lowers your score.':'No assessments logged yet.'}</div>`+
+  trendHtml;
 
  document.getElementById('attrBenchmarks').innerHTML=cfg.types.map(t=>{
   const latest=c.latestByType[t.id];
