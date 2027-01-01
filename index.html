@@ -23,9 +23,13 @@ header>div:first-child{min-width:0}
 .pill{border:1px solid var(--line);border-radius:30px;padding:6px 11px;color:var(--muted);font-size:12px;white-space:nowrap;flex-shrink:0}
 h1{font-size:27px;line-height:1.15;margin:8px 0 5px;letter-spacing:-.04em}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0}
 .sub{color:var(--muted);font-size:13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}
-.hero{background:linear-gradient(145deg,#20333d,#17232c);padding:20px}
-.xp{font-size:34px;font-weight:700;letter-spacing:-.04em;color:var(--gold);margin:7px 0}
-.progress{height:7px;border-radius:10px;background:#34434c;overflow:hidden}.progress span{display:block;height:100%;background:var(--gold);border-radius:10px;transition:width .25s ease}
+.hero{background:linear-gradient(155deg,#243742,#1a262f 65%,#1f282c);border-color:#444b42;padding:20px;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.xp{font-size:34px;font-weight:700;letter-spacing:-.04em;color:var(--gold);margin:7px 0;transition:transform .2s ease}
+.xp.pop{animation:xpPop .32s ease}
+.progress{height:7px;border-radius:10px;background:#34434c;overflow:hidden}.progress span{display:block;height:100%;background:linear-gradient(90deg,#c9a95f,#e6cd8d);border-radius:10px;transition:width .3s ease}
+.progress.pulse span{box-shadow:0 0 12px rgba(217,189,121,.8)}
+.momentum{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 10px;border-radius:20px;font-size:12px;background:#243339;border:1px solid #35474e;color:var(--muted)}
+.momentum.active{background:#2d2d22;border-color:#594f2d;color:var(--gold)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}
 .stat{background:#253640;border:1px solid transparent;border-radius:14px;padding:12px;text-align:left;color:var(--text);width:100%;min-width:0;overflow:hidden;transition:border-color .15s,background .15s}
 .stat:hover,.stat:focus-visible{border-color:var(--gold);background:#293c47;outline:none}
@@ -35,7 +39,8 @@ h1{font-size:27px;line-height:1.15;margin:8px 0 5px;letter-spacing:-.04em}h2{fon
 .stat .lvl-badge{display:inline-block;margin-top:6px;font-size:10px;font-weight:700;color:var(--gold);background:#333022;border:1px solid #594f2d;padding:2px 7px;border-radius:20px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 2px 8px}
 .section-head .btn{white-space:nowrap;flex-shrink:0}
-.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:11px;font-size:13px}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:11px;font-size:13px;transition:transform .08s ease,border-color .15s ease,background .15s ease}
+.btn:active,.stat:active{transform:scale(.96)}
 .btn.primary{background:var(--gold);border-color:var(--gold);color:#18212a;font-weight:700}.btn.ghost{background:transparent}
 .btn.sm{padding:5px 9px;font-size:12px;border-radius:8px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:var(--panel);border:1px solid var(--line);padding:15px;border-radius:14px;min-height:100px}.tile .ico{font-size:20px;margin-bottom:9px}.tile p{font-size:12px;color:var(--muted);margin:4px 0 0}
@@ -69,6 +74,12 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .mstep{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .mstep .btn{min-width:34px;padding:6px 10px;text-align:center}
 .mstep .cnt{min-width:36px;text-align:center;font-size:13px;font-weight:700;color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:#263238;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:20;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.gold{background:#332f20;border-color:var(--gold);color:var(--gold)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.toggle-row input{width:20px;height:20px;accent-color:var(--gold);flex-shrink:0}
+@keyframes xpPop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
 @media(min-width:600px){.app{padding-left:24px;padding-right:24px}.stats{gap:12px}.card{padding:19px}}
 </style>
 </head>
@@ -80,7 +91,8 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
  <div class="card hero">
   <div class="eyebrow" id="rankLabel">CHARACTER PROFILE · INITIATE</div><h1 id="profileName">My Profile</h1><div class="sub">Progress measured by demonstrated ability.</div>
   <div class="xp" id="totalXp">0 XP</div><div class="row sub"><span id="levelText">Level 1</span><span id="nextText">0 / 250 XP</span></div>
-  <div class="progress" style="margin-top:8px"><span id="xpBar" style="width:0%"></span></div>
+  <div class="progress" id="xpBarWrap" style="margin-top:8px"><span id="xpBar" style="width:0%"></span></div>
+  <div class="momentum" id="momentumLine">One small rep today beats zero.</div>
   <div class="stats" id="statCards"></div>
   <div class="mini" style="margin-top:8px;text-align:center">Tap any stat card to view details or log assessments</div>
  </div>
@@ -195,11 +207,13 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 <section class="view" id="settings">
  <div class="eyebrow">PERSONAL CONFIGURATION</div><h1>Settings</h1>
  <div class="card"><h2>Profile</h2><label>Display name</label><input id="settingName" placeholder="My Profile"><div class="actions"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
+ <div class="card"><h2>Feedback</h2><p class="notice" style="margin-top:0">Subtle chime and haptic tap when you earn XP or level up.</p><div class="toggle-row"><span>Sound effects</span><input id="settingSound" type="checkbox" onchange="saveFeedbackSettings()"></div><div class="toggle-row"><span>Vibration (Android)</span><input id="settingVibrate" type="checkbox" onchange="saveFeedbackSettings()"></div><div class="actions" style="margin-top:10px"><button class="btn sm" onclick="testFeedback()">Test chime</button></div></div>
  <div class="card" id="installCard" style="display:none"><h2>Install app</h2><p class="notice">Add Fieldnote to your home screen for full-screen offline access.</p><div class="actions"><button class="btn primary" onclick="installApp()">Install on device</button></div></div>
  <div class="card"><h2>Data & backup</h2><p class="notice">Your data is stored in this browser on this device. Export a backup regularly, especially before clearing browser data or changing phones.</p><div class="actions"><button class="btn primary" onclick="exportData()">Export backup</button><button class="btn" onclick="document.getElementById('importFile').click()">Import backup</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div></div>
- <div class="card"><h2>System principles</h2><p class="notice">XP rewards verified milestones using a growing level curve (250 XP for L2, +150 XP per level). Weekly missions give 10% of a linked milestone's XP proportionally; daily missions give 25% of weekly (min 1 XP). INT, STR, and END come from assessments; DIS reflects rolling 30-day mission consistency.</p><div class="mini" style="margin-top:8px">Version 2.6.0</div><hr><button class="btn ghost" onclick="resetData()" style="color:var(--red)">Reset all local data</button></div>
+ <div class="card"><h2>System principles</h2><p class="notice">XP rewards verified milestones using a growing level curve (250 XP for L2, +150 XP per level). Weekly missions give 10% of a linked milestone's XP proportionally; daily missions give 25% of weekly (min 1 XP). INT, STR, and END come from assessments; DIS reflects rolling 30-day mission consistency.</p><div class="mini" style="margin-top:8px">Version 2.7.0</div><hr><button class="btn ghost" onclick="resetData()" style="color:var(--red)">Reset all local data</button></div>
 </section>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <nav><div class="navinner">
 <button class="navbtn active" data-go="dashboard" onclick="go('dashboard')"><span>⌂</span>Overview</button>
 <button class="navbtn" data-go="skills" onclick="go('skills')"><span>⌘</span>Skills</button>
@@ -224,7 +238,9 @@ const defaults={
  transactions:[],
  assessments:[],
  missions:[],
- missionLogs:[]
+ missionLogs:[],
+ xpByDate:{},
+ prefs:{sound:true,vibrate:true}
 };
 
 const LEVEL_NAMES=['Unassessed','Foundation','Elementary','Intermediate','Advanced','Proficient','Expert'];
@@ -335,6 +351,11 @@ function normalizeData(raw){
  base.assessments=Array.isArray(raw.assessments)?raw.assessments.filter(x=>x&&typeof x==='object'&&x.id&&x.attr&&x.type):[];
  base.missions=Array.isArray(raw.missions)?raw.missions.filter(m=>m&&typeof m==='object'&&m.id&&m.title):[];
  base.missionLogs=Array.isArray(raw.missionLogs)?raw.missionLogs.filter(l=>l&&typeof l==='object'&&l.missionId&&l.periodKey):[];
+ base.xpByDate=(raw.xpByDate&&typeof raw.xpByDate==='object'&&!Array.isArray(raw.xpByDate))?raw.xpByDate:{};
+ base.prefs={
+  sound:raw.prefs&&typeof raw.prefs.sound==='boolean'?raw.prefs.sound:true,
+  vibrate:raw.prefs&&typeof raw.prefs.vibrate==='boolean'?raw.prefs.vibrate:true
+ };
  return base;
 }
 
@@ -602,6 +623,14 @@ function render(){
  document.getElementById('levelText').textContent='Level '+info.level+' · '+rankTitle(info.level);
  document.getElementById('nextText').textContent=info.current.toLocaleString()+' / '+info.needed.toLocaleString()+' XP';
  document.getElementById('xpBar').style.width=info.pct.toFixed(1)+'%';
+ const todayXp=Math.max(0,Math.floor(Number((data.xpByDate||{})[localIsoDate()])||0));
+ const momEl=document.getElementById('momentumLine');
+ if(momEl){
+  momEl.classList.toggle('active',todayXp>0);
+  momEl.textContent=todayXp>0
+   ?`Today: +${todayXp} XP · Keep the momentum going.`
+   :'One small rep today beats zero.';
+ }
 
  document.getElementById('statCards').innerHTML=data.attributes.map(a=>{
   const c=computeAttr(a.code);
@@ -653,6 +682,8 @@ function render(){
  document.getElementById('milestoneList').innerHTML=data.milestones.length?data.milestones.map(m=>`<div class="item"><div class="row"><b style="${m.done?'text-decoration:line-through;color:var(--muted)':''}">${esc(m.name)}</b><span class="tag">${m.done?'Completed':esc(m.xp)+' XP'}</span></div><div class="mini">${esc(skillName(m.skillId))} · Class ${esc(m.evidenceClass)}${m.source?' · '+esc(m.source):''}${m.result?' · Result: '+esc(m.result):''}</div>${m.requirement?`<p class="notice">${esc(m.requirement)}</p>`:''}${m.note?`<div class="mini" style="margin-top:4px">${esc(m.note)}</div>`:''}${m.done?`<div class="row" style="margin-top:6px"><div class="mini">Verified ${esc(m.date||'')}</div><button class="btn ghost sm" style="color:var(--red)" onclick="deleteMilestone('${esc(m.id)}')">Delete</button></div>`:`<div class="actions"><button class="btn primary" onclick="completeMilestone('${esc(m.id)}')">Mark as achieved</button><button class="btn" onclick="editMilestone('${esc(m.id)}')">Edit</button><button class="btn ghost" style="color:var(--red)" onclick="deleteMilestone('${esc(m.id)}')">Delete</button></div>`}</div>`).join(''):'<div class="empty">No milestones defined. Add a measurable outcome and its evidence requirement.</div>';
  document.getElementById('achievementList').innerHTML=data.achievements.length?data.achievements.map((a,idx)=>({a,idx})).reverse().map(({a,idx})=>`<div class="item"><div class="row"><b>${esc(a.name)}</b><span class="tag">+${esc(a.xp)} XP</span></div><div class="mini">${esc(a.date)} · ${esc(a.evidenceClass)} evidence · ${esc(a.skill)}${a.source?' · '+esc(a.source):''}${a.result?' · Result: '+esc(a.result):''}</div>${a.requirement?`<p class="notice">${esc(a.requirement)}</p>`:''}${a.note?`<div class="mini" style="margin-top:4px">${esc(a.note)}</div>`:''}<div class="actions" style="margin-top:8px"><button class="btn ghost sm" style="color:var(--red)" onclick="deleteAchievement(${idx})">Delete</button></div></div>`).join(''):'<div class="empty">Completed milestones will appear here with their evidence details.</div>';
  document.getElementById('settingName').value=data.profile;
+ document.getElementById('settingSound').checked=!(data.prefs&&data.prefs.sound===false);
+ document.getElementById('settingVibrate').checked=!(data.prefs&&data.prefs.vibrate===false);
 
  if(document.getElementById('attribute').classList.contains('active')){
   renderAttrView();
@@ -1024,8 +1055,29 @@ function stepMission(id,delta){
  const xpDelta=nextAwarded-log.awardedXp;
  log.count=nextCount;
  log.awardedXp=nextAwarded;
+ const prevLevel=levelInfo(data.xp).level;
  data.xp=Math.max(0,data.xp+xpDelta);
+ if(!data.xpByDate||typeof data.xpByDate!=='object')data.xpByDate={};
+ const todayKey=localIsoDate();
+ data.xpByDate[todayKey]=Math.max(0,(Number(data.xpByDate[todayKey])||0)+xpDelta);
+ const newLevel=levelInfo(data.xp).level;
  save();
+ if(xpDelta>0){
+  pulseXp();
+  if(newLevel>prevLevel){
+   playFeedback('levelup');
+   showToast(`LEVEL UP · Level ${newLevel} (+${xpDelta} XP)`,true);
+  }else if(nextCount>=target){
+   playFeedback('complete');
+   showToast(`Done! +${xpDelta} XP`,true);
+  }else{
+   playFeedback('tap');
+   showToast(`+${xpDelta} XP · ${nextCount}/${target} done`);
+  }
+ }else if(xpDelta<0){
+  playFeedback('tap');
+  showToast(`Undone (${xpDelta} XP)`);
+ }
 }
 
 function fillSkillSelect(){let s=document.getElementById('mileSkill');s.innerHTML='<option value="">General / not linked</option>'+data.skills.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}
@@ -1144,12 +1196,25 @@ function confirmCompleteMilestone(){
  m.result=result;
  m.source=source;
  m.note=note;
+ const prevLevel=levelInfo(data.xp).level;
  data.xp+=awardXp;
+ if(!data.xpByDate||typeof data.xpByDate!=='object')data.xpByDate={};
+ const todayKey=localIsoDate();
+ data.xpByDate[todayKey]=Math.max(0,(Number(data.xpByDate[todayKey])||0)+awardXp);
+ const newLevel=levelInfo(data.xp).level;
  data.achievements.push({milestoneId:m.id,skillId:m.skillId||'',name:m.name,date:displayDate,isoDate,xp:awardXp,evidenceClass:m.evidenceClass,skill:skillName(m.skillId),requirement:m.requirement,result,source,note});
  data.transactions.push({milestoneId:id,xp:awardXp,date:displayDate,isoDate});
  verifyingMilestoneId=null;
  hideForm('verifyMilestoneForm');
  save();
+ pulseXp();
+ if(newLevel>prevLevel){
+  playFeedback('levelup');
+  showToast(`LEVEL UP · Level ${newLevel} (+${awardXp} XP)`,true);
+ }else{
+  playFeedback('complete');
+  showToast(`Milestone verified · +${awardXp} XP`,true);
+ }
 }
 function deleteMilestone(id){
  const m=data.milestones.find(x=>x.id===id);
@@ -1234,6 +1299,78 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
  window.addEventListener('load',()=>{
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
  });
+}
+
+// Tactile feedback: toast, XP pulse, Web Audio chimes, Android vibration
+let audioCtx=null;
+let toastTimer=null;
+function showToast(msg,isGold){
+ const el=document.getElementById('toast');
+ if(!el)return;
+ el.textContent=msg;
+ el.classList.toggle('gold',!!isGold);
+ el.classList.add('show');
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>el.classList.remove('show'),2400);
+}
+function pulseXp(){
+ const xpEl=document.getElementById('totalXp');
+ const barEl=document.getElementById('xpBarWrap');
+ if(xpEl){xpEl.classList.remove('pop');void xpEl.offsetWidth;xpEl.classList.add('pop');}
+ if(barEl){barEl.classList.add('pulse');setTimeout(()=>barEl.classList.remove('pulse'),500);}
+}
+function playTone(freq,startOffset,dur,gainPeak){
+ try{
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return;
+  if(!audioCtx)audioCtx=new Ctx();
+  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+  const t=audioCtx.currentTime+startOffset;
+  const osc=audioCtx.createOscillator();
+  const gain=audioCtx.createGain();
+  osc.type='triangle';
+  osc.frequency.setValueAtTime(freq,t);
+  gain.gain.setValueAtTime(0.0001,t);
+  gain.gain.exponentialRampToValueAtTime(gainPeak,t+0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(t);
+  osc.stop(t+dur+0.02);
+ }catch(e){}
+}
+function playFeedback(kind){
+ const prefs=data.prefs||{sound:true,vibrate:true};
+ if(prefs.sound!==false){
+  if(kind==='levelup'){
+   playTone(523.25,0,0.18,0.09);
+   playTone(659.25,0.1,0.18,0.09);
+   playTone(783.99,0.2,0.28,0.11);
+  }else if(kind==='complete'){
+   playTone(523.25,0,0.14,0.08);
+   playTone(659.25,0.08,0.22,0.09);
+  }else{
+   playTone(440,0,0.09,0.06);
+  }
+ }
+ if(prefs.vibrate!==false&&typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'){
+  try{
+   if(kind==='levelup')navigator.vibrate([30,50,30,50,60]);
+   else if(kind==='complete')navigator.vibrate([20,40,30]);
+   else navigator.vibrate(18);
+  }catch(e){}
+ }
+}
+function saveFeedbackSettings(){
+ data.prefs={
+  sound:document.getElementById('settingSound').checked,
+  vibrate:document.getElementById('settingVibrate').checked
+ };
+ save();
+}
+function testFeedback(){
+ playFeedback('complete');
+ showToast('Sound & vibration ready',true);
 }
 
 render();
