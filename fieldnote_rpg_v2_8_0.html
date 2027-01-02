@@ -1,0 +1,1411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fieldnote">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>FIELDNOTE / RPG</title>
+<style>
+:root{--bg:#101820;--panel:#192630;--panel2:#21313d;--line:#30414d;--text:#edf2f4;--muted:#9aabb6;--gold:#d9bd79;--teal:#83c7bd;--red:#d98c86}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 16px calc(86px + env(safe-area-inset-bottom))}
+header{padding:24px 2px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header>div:first-child{min-width:0}
+.eyebrow{font-size:11px;letter-spacing:.14em;color:var(--muted);font-weight:700}.brand{font-size:20px;font-weight:650;letter-spacing:-.03em}
+.pill{border:1px solid var(--line);border-radius:30px;padding:6px 11px;color:var(--muted);font-size:12px;white-space:nowrap;flex-shrink:0}
+h1{font-size:27px;line-height:1.15;margin:8px 0 5px;letter-spacing:-.04em}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0}
+.sub{color:var(--muted);font-size:13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}
+.hero{background:linear-gradient(155deg,#243742,#1a262f 65%,#1f282c);border-color:#444b42;padding:20px;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.xp{font-size:34px;font-weight:700;letter-spacing:-.04em;color:var(--gold);margin:7px 0;transition:transform .2s ease}
+.xp.pop{animation:xpPop .32s ease}
+.progress{height:7px;border-radius:10px;background:#34434c;overflow:hidden}.progress span{display:block;height:100%;background:linear-gradient(90deg,#c9a95f,#e6cd8d);border-radius:10px;transition:width .3s ease}
+.progress.pulse span{box-shadow:0 0 12px rgba(217,189,121,.8)}
+.momentum{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 10px;border-radius:20px;font-size:12px;background:#243339;border:1px solid #35474e;color:var(--muted)}
+.momentum.active{background:#2d2d22;border-color:#594f2d;color:var(--gold)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}
+.stat{background:#253640;border:1px solid transparent;border-radius:14px;padding:12px;text-align:left;color:var(--text);width:100%;min-width:0;overflow:hidden;transition:border-color .15s,background .15s}
+.stat:hover,.stat:focus-visible{border-color:var(--gold);background:#293c47;outline:none}
+.stat b{display:block;font-size:23px;margin:2px 0 1px;letter-spacing:-.03em}
+.stat small{color:var(--muted);font-size:11px;letter-spacing:.08em}
+.stat .mini{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .lvl-badge{display:inline-block;margin-top:6px;font-size:10px;font-weight:700;color:var(--gold);background:#333022;border:1px solid #594f2d;padding:2px 7px;border-radius:20px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 2px 8px}
+.section-head .btn{white-space:nowrap;flex-shrink:0}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:11px;font-size:13px;transition:transform .08s ease,border-color .15s ease,background .15s ease}
+.btn:active,.stat:active{transform:scale(.96)}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#18212a;font-weight:700}.btn.ghost{background:transparent}
+.btn.sm{padding:5px 9px;font-size:12px;border-radius:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:var(--panel);border:1px solid var(--line);padding:15px;border-radius:14px;min-height:100px}.tile .ico{font-size:20px;margin-bottom:9px}.tile p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.item{padding:13px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0;padding-bottom:0}.item:first-child{padding-top:0}
+.tag{font-size:11px;color:var(--teal);background:#213c3c;padding:4px 8px;border-radius:20px;white-space:nowrap}
+.tag.gold{color:var(--gold);background:#333022}
+.empty{color:var(--muted);font-size:13px;padding:10px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111c24ed;backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}
+.navinner{display:grid;grid-template-columns:repeat(5,1fr);width:min(760px,100%);gap:3px}
+.navbtn{border:0;background:transparent;color:var(--muted);font-size:10px;padding:7px 2px;border-radius:10px}.navbtn span{display:block;font-size:18px;margin-bottom:2px}.navbtn.active{color:var(--gold);background:#26343c}
+.view{display:none}.view.active{display:block}
+label{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}input,select,textarea{width:100%;background:#101b23;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;outline:none}textarea{min-height:76px;resize:vertical}
+.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.formrow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.skillline{display:flex;align-items:center;gap:10px}.skillline .grow{flex:1;min-width:0}.mini{font-size:11px;color:var(--muted)}
+.check{width:18px;height:18px;accent-color:var(--gold)}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.notice{font-size:12px;color:var(--muted);line-height:1.55}
+.preview-box{margin-top:12px;padding:11px 13px;border-radius:11px;background:#101b23;border:1px dashed var(--line);font-size:13px}
+.preview-box b{color:var(--gold)}
+.score-line{display:flex;align-items:baseline;gap:10px;margin:6px 0 4px}
+.score-line .big{font-size:38px;font-weight:700;letter-spacing:-.04em;color:var(--gold)}
+.score-line .of{color:var(--muted);font-size:14px}
+.trend-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.trend-box{background:#15212a;border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center;min-width:0}
+.trend-box small{display:block;font-size:10px;letter-spacing:.08em;color:var(--muted)}
+.trend-box b{display:block;font-size:15px;margin-top:2px}
+.trend-up{color:var(--teal)}.trend-down{color:var(--red)}.trend-flat{color:var(--muted)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#101b23;border:1px solid var(--line);border-radius:12px;padding:4px;margin:14px 0 6px}
+.seg button{border:0;background:transparent;color:var(--muted);padding:8px 10px;border-radius:9px;font-size:13px;font-weight:600}
+.seg button.active{background:var(--panel2);color:var(--gold)}
+.mstep{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.mstep .btn{min-width:34px;padding:6px 10px;text-align:center}
+.mstep .cnt{min-width:36px;text-align:center;font-size:13px;font-weight:700;color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:#263238;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:20;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.gold{background:#332f20;border-color:var(--gold);color:var(--gold)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.toggle-row input{width:20px;height:20px;accent-color:var(--gold);flex-shrink:0}
+@keyframes xpPop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+@media(min-width:600px){.app{padding-left:24px;padding-right:24px}.stats{gap:12px}.card{padding:19px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="eyebrow">PERSONAL DEVELOPMENT SYSTEM</div><div class="brand">FIELDNOTE <span style="color:var(--gold)">/ RPG</span></div></div><div class="pill" id="levelPill">LEVEL 1</div></header>
+
+<section class="view active" id="dashboard">
+ <div class="card hero">
+  <div class="eyebrow" id="rankLabel">CHARACTER PROFILE · INITIATE</div><h1 id="profileName">My Profile</h1><div class="sub">Progress measured by demonstrated ability.</div>
+  <div class="xp" id="totalXp">0 XP</div><div class="row sub"><span id="levelText">Level 1</span><span id="nextText">0 / 250 XP</span></div>
+  <div class="progress" id="xpBarWrap" style="margin-top:8px"><span id="xpBar" style="width:0%"></span></div>
+  <div class="momentum" id="momentumLine">One small rep today beats zero.</div>
+  <div class="stats" id="statCards"></div>
+  <div class="mini" style="margin-top:8px;text-align:center">Tap any stat card to view details or log assessments</div>
+ </div>
+ <div class="section-head"><h2>Today &amp; this week</h2><button class="btn" onclick="openMissionsTab()">Missions</button></div>
+ <div class="card" id="missionQuickList"></div>
+ <div class="section-head"><h2>Current focus</h2><button class="btn" onclick="go('milestones')">View all</button></div>
+ <div class="card" id="focusList"></div>
+ <div class="section-head"><h2>Recent achievements</h2><button class="btn" onclick="go('achievements')">History</button></div>
+ <div class="card" id="recentList"></div>
+</section>
+
+<section class="view" id="attribute">
+ <div class="actions" style="margin-top:0;margin-bottom:10px"><button class="btn sm" onclick="go('dashboard')">← Back to Overview</button></div>
+ <div class="card hero" id="attrHero"></div>
+ <div class="actions" id="attrPrimaryAction"><button class="btn primary" onclick="openAssessmentForm()">+ Log assessment</button></div>
+ <div class="card" id="assessmentForm" style="display:none">
+  <h2 id="assessFormTitle">Log assessment</h2>
+  <label>Benchmark / Test</label>
+  <select id="assessType" onchange="renderAssessInputs()"></select>
+  <div id="assessDynamicFields"></div>
+  <div class="formrow">
+   <div><label>Evidence class</label><select id="assessClass"><option value="C">C · Personal standard</option><option value="B">B · Practical assessment</option><option value="A">A · Independent assessment</option><option value="S">S · Recognized standard</option></select></div>
+   <div><label>Source / Assessor</label><input id="assessSource" placeholder="e.g. Self, Gym, EF SET"></div>
+  </div>
+  <label>Notes (optional)</label>
+  <input id="assessNote" placeholder="Form notes, conditions, or link">
+  <div class="preview-box" id="assessPreview">Enter your result above to preview the score.</div>
+  <p class="notice" style="margin:10px 0 0">Logging an assessment updates your measured score and history. It does not award repeatable XP.</p>
+  <div class="actions"><button class="btn primary" onclick="saveAssessment()">Save assessment</button><button class="btn ghost" onclick="hideForm('assessmentForm')">Cancel</button></div>
+ </div>
+ <div class="section-head"><h2>Current benchmarks</h2></div>
+ <div class="card" id="attrBenchmarks"></div>
+ <div class="section-head"><h2>Assessment history</h2></div>
+ <div class="card" id="attrHistory"></div>
+</section>
+
+<section class="view" id="skills">
+ <div class="eyebrow">COMPETENCY MAP</div><h1>Skills</h1><p class="sub">A record of what you can demonstrate, not simply what you have spent time on.</p>
+ <div class="actions"><button class="btn primary" onclick="openNewSkillForm()">+ Add skill</button></div>
+ <div id="skillList"></div>
+ <div class="card" id="skillForm" style="display:none">
+  <h2 id="skillFormTitle">New skill</h2><label>Skill name</label><input id="skillName" placeholder="e.g. Financial statement analysis">
+  <label>Category</label><input id="skillCategory" list="categorySuggestions" placeholder="e.g. Finance & Economics">
+  <datalist id="categorySuggestions">
+   <option value="Physical & Sports"></option>
+   <option value="Language"></option>
+   <option value="Technical & Science"></option>
+   <option value="Business & Management"></option>
+   <option value="Finance & Economics"></option>
+   <option value="Social & Communication"></option>
+   <option value="Creative & Arts"></option>
+   <option value="Academic & Research"></option>
+  </datalist>
+  <label>Current level (optional)</label><select id="skillLevel"><option value="0">Not assessed</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+  <label>Progression criteria (optional)</label><textarea id="skillCriteria" placeholder="What defines Level 1 → Level 6 for this skill?"></textarea>
+  <div class="actions"><button class="btn primary" id="skillSaveBtn" onclick="saveSkill()">Save skill</button><button class="btn ghost" onclick="cancelSkillForm()">Cancel</button></div>
+ </div>
+</section>
+
+<section class="view" id="milestones">
+ <div class="eyebrow">PROGRESS &amp; EVIDENCE</div><h1>Milestones</h1><p class="sub">Big verified outcomes, supported by small weekly and daily missions.</p>
+ <div class="seg"><button type="button" id="tabMilestones" class="active" onclick="setMileTab('milestones')">Milestones</button><button type="button" id="tabMissions" onclick="setMileTab('missions')">Missions</button></div>
+ <div id="milestonesPanel">
+ <div class="actions"><button class="btn primary" onclick="openNewMilestoneForm()">+ Add milestone</button></div>
+ <div class="card" id="verifyMilestoneForm" style="display:none">
+  <h2>Verify milestone</h2>
+  <div id="verifySummary" class="notice" style="margin-bottom:8px"></div>
+  <div class="formrow">
+   <div><label>Result achieved (optional)</label><input id="verifyResult" placeholder="e.g. IELTS 7.0, 85%, Pass"></div>
+   <div><label>Source / Assessor (optional)</label><input id="verifySource" placeholder="e.g. Self, Coach, Exam"></div>
+  </div>
+  <label>Evidence notes (optional)</label>
+  <input id="verifyNote" placeholder="Short summary or reference">
+  <div class="actions"><button class="btn primary" onclick="confirmCompleteMilestone()">Confirm &amp; award XP</button><button class="btn ghost" onclick="cancelVerifyMilestone()">Cancel</button></div>
+ </div>
+ <div class="card" id="milestoneList"></div>
+ <div class="card" id="milestoneForm" style="display:none">
+  <h2 id="milestoneFormTitle">New milestone</h2><label>Milestone</label><input id="mileName" placeholder="e.g. Explain the three financial statements">
+  <label>Linked skill</label><select id="mileSkill"></select>
+  <label>Completion requirement / evidence</label><textarea id="mileEvidence" placeholder="What must be demonstrated to pass?"></textarea>
+  <div class="formrow"><div><label>Evidence class</label><select id="mileClass" onchange="suggestMilestoneXp()"><option value="C">C · Personal standard</option><option value="B">B · Practical assessment</option><option value="A">A · Independent assessment</option><option value="S">S · Recognized standard</option></select></div><div><label>XP reward</label><input id="mileXp" type="number" min="0" value="100"></div></div>
+  <div class="mini" style="margin-top:6px">Suggested XP: C = 100 · B = 200 · A = 400 · S = 750</div>
+  <div class="formrow"><div><label>Source / Assessor (optional)</label><input id="mileSource" placeholder="e.g. Self, Exam body"></div><div><label>Target result (optional)</label><input id="mileResult" placeholder="e.g. Band 7.0, Pass"></div></div>
+  <div class="actions"><button class="btn primary" id="mileSaveBtn" onclick="saveMilestone()">Save milestone</button><button class="btn ghost" onclick="cancelMilestoneForm()">Cancel</button></div>
+ </div>
+ </div>
+ <div id="missionsPanel" style="display:none">
+  <div class="actions"><button class="btn primary" onclick="openNewMissionForm()">+ Add mission</button></div>
+  <div class="card" id="missionList"></div>
+  <div class="card" id="missionForm" style="display:none">
+   <h2 id="missionFormTitle">New mission</h2>
+   <label>Mission</label><input id="missTitle" placeholder="e.g. Practice calculus">
+   <div class="formrow">
+    <div><label>Cadence</label><select id="missCadence" onchange="onMissionCadenceChange()"><option value="weekly">Weekly</option><option value="daily">Daily</option></select></div>
+    <div id="missTargetWrap"><label>Target per week</label><input id="missTarget" type="number" min="1" max="14" value="3"></div>
+   </div>
+   <div class="formrow">
+    <div><label>Linked milestone</label><select id="missMilestone" onchange="suggestMissionXp()"></select></div>
+    <div><label id="missXpLabel">XP per full week</label><input id="missXp" type="number" min="1" value="20"></div>
+   </div>
+   <div class="mini" style="margin-top:6px" id="missXpHint">Weekly default: 10% of linked milestone XP (proportional credit for partial weeks).</div>
+   <div class="actions"><button class="btn primary" id="missSaveBtn" onclick="saveMission()">Save mission</button><button class="btn ghost" onclick="cancelMissionForm()">Cancel</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="achievements">
+ <div class="eyebrow">VERIFIED RECORD</div><h1>Achievements</h1><p class="sub">Completed milestones and their evidence trail.</p>
+ <div class="card" id="achievementList"></div>
+</section>
+
+<section class="view" id="settings">
+ <div class="eyebrow">PERSONAL CONFIGURATION</div><h1>Settings</h1>
+ <div class="card"><h2>Profile</h2><label>Display name</label><input id="settingName" placeholder="My Profile"><div class="actions"><button class="btn primary" onclick="saveProfile()">Save profile</button></div></div>
+ <div class="card"><h2>Feedback</h2><p class="notice" style="margin-top:0">Subtle chime and haptic tap when you earn XP or level up.</p><div class="toggle-row"><span>Sound effects</span><input id="settingSound" type="checkbox" onchange="saveFeedbackSettings()"></div><div class="toggle-row"><span>Vibration (Android)</span><input id="settingVibrate" type="checkbox" onchange="saveFeedbackSettings()"></div><div class="actions" style="margin-top:10px"><button class="btn sm" onclick="testFeedback()">Test chime</button></div></div>
+ <div class="card" id="installCard" style="display:none"><h2>Install app</h2><p class="notice">Add Fieldnote to your home screen for full-screen offline access.</p><div class="actions"><button class="btn primary" onclick="installApp()">Install on device</button></div></div>
+ <div class="card"><h2>Data & backup</h2><p class="notice">Your data is stored in this browser on this device. Export a backup regularly, especially before clearing browser data or changing phones.</p><div class="actions"><button class="btn primary" onclick="exportData()">Export backup</button><button class="btn" onclick="document.getElementById('importFile').click()">Import backup</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div></div>
+ <div class="card"><h2>System principles</h2><p class="notice">XP rewards verified milestones using a growing level curve (250 XP for L2, +150 XP per level). Weekly missions give 10% of a linked milestone's XP proportionally; daily missions give 25% of weekly (min 1 XP). WIT, STR, and END use versioned benchmarks; DIS combines consistency, reliability, and completion.</p><div class="mini" style="margin-top:8px">Version 2.8.0 · STAT algorithm v2</div><hr><button class="btn ghost" onclick="resetData()" style="color:var(--red)">Reset all local data</button></div>
+</section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<nav><div class="navinner">
+<button class="navbtn active" data-go="dashboard" onclick="go('dashboard')"><span>⌂</span>Overview</button>
+<button class="navbtn" data-go="skills" onclick="go('skills')"><span>⌘</span>Skills</button>
+<button class="navbtn" data-go="milestones" onclick="go('milestones')"><span>◎</span>Milestones</button>
+<button class="navbtn" data-go="achievements" onclick="go('achievements')"><span>✧</span>Records</button>
+<button class="navbtn" data-go="settings" onclick="go('settings')"><span>⚙</span>Settings</button>
+</div></nav>
+<script>
+const KEY='fieldnote_rpg_v1';
+const defaults={
+ profile:'My Profile',
+ xp:0,
+ attributes:[
+  {code:'WIT',name:'Reasoning & Analysis',score:null},
+  {code:'STR',name:'Strength',score:null},
+  {code:'END',name:'Endurance',score:null},
+  {code:'DIS',name:'Discipline',score:null}
+ ],
+ skills:[],
+ milestones:[],
+ achievements:[],
+ transactions:[],
+ assessments:[],
+ missions:[],
+ archivedMissions:[],
+ legacyAttributes:[],
+ missionLogs:[],
+ disStartIso:null,
+ statAlgorithmVersion:2,
+ xpByDate:{},
+ prefs:{sound:true,vibrate:true}
+};
+
+const LEVEL_NAMES=['Baseline','Foundation','Elementary','Intermediate','Advanced','Proficient','Expert'];
+const STAT_ALGORITHM_VERSION=2;
+const STALE_DAYS=180;
+
+const ATTR_CONFIG={
+ WIT:{
+  code:'WIT',name:'Reasoning & Analysis',
+  desc:'Equal-weight assessment of fluid reasoning, logical & critical thinking, and quantitative reasoning. Language proficiency is tracked in Skills.',
+  types:[
+   {id:'fluid',label:'Fluid Reasoning'},
+   {id:'logical',label:'Logical & Critical Thinking'},
+   {id:'quantitative',label:'Quantitative Reasoning'}
+  ]
+ },
+ STR:{
+  code:'STR',name:'Strength',
+  desc:'50% Powerlifting (Big 3 estimated 1RM relative to bodyweight) + 50% Calisthenics (pull-ups, weighted dips, pistol squats).',
+  types:[
+   {id:'big3',label:'Powerlifting · Squat, Bench & Deadlift'},
+   {id:'pullups',label:'Calisthenics · Pull-ups'},
+   {id:'weightedDips',label:'Calisthenics · Weighted Dips'},
+   {id:'pistolSquats',label:'Calisthenics · Pistol Squats'}
+  ]
+ },
+ END:{
+  code:'END',name:'Endurance',
+  desc:'Weighted composite: 50% 5 km aerobic run, 30% plank, and 20% dead hang. The 30-minute aerobic baseline is tracked separately and does not affect the score.',
+  types:[
+   {id:'run5k',label:'Aerobic · 5 km run time'},
+   {id:'plank',label:'Muscular endurance · Plank'},
+   {id:'deadhang',label:'Grip endurance · Dead hang'},
+   {id:'aerobicBaseline',label:'Aerobic baseline · distance/time test'}
+  ]
+ },
+ DIS:{code:'DIS',name:'Discipline',desc:'Rolling 30-day score: 40% consistency, 35% reliability, and 25% completion.',types:[]}
+};
+
+const ANCHORS={
+ big3Ratio:[[0.5,5],[1.0,10],[2.0,25],[3.0,45],[4.0,65],[5.0,82],[6.0,100]],
+ pullups:[[0,0],[1,15],[5,30],[10,50],[15,70],[20,85],[25,100]],
+ weightedDips:[[1.00,0],[1.10,15],[1.20,30],[1.30,50],[1.40,70],[1.50,85],[1.60,100]],
+ pistolSquats:[[0,0],[1,15],[3,30],[5,50],[8,70],[12,85],[16,100]],
+ run5kDesc:[[2400,15],[1980,30],[1620,50],[1380,70],[1200,85],[1050,100]],
+ plank:[[0,0],[30,15],[60,30],[120,50],[180,70],[240,85],[300,100]],
+ deadhang:[[0,0],[15,15],[30,30],[60,50],[90,70],[120,85],[180,100]]
+};
+
+let activeAttr='STR';
+let activeMileTab='milestones';
+let editingSkillId=null;
+let editingMilestoneId=null;
+let editingMissionId=null;
+let verifyingMilestoneId=null;
+const SUGGESTED_XP={C:100,B:200,A:400,S:750};
+
+function cloneDefaults(){return JSON.parse(JSON.stringify(defaults))}
+
+function makeId(){
+ if(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function'){
+  return crypto.randomUUID();
+ }
+ return 'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+}
+
+function normalizeData(raw){
+ const base=cloneDefaults();
+ if(!raw||typeof raw!=='object'){
+  base.disStartIso=localIsoDate();
+  return base;
+ }
+ const xpNum=Number(raw.xp);
+ base.profile=(typeof raw.profile==='string'&&raw.profile.trim())?raw.profile.trim():base.profile;
+ base.xp=Number.isFinite(xpNum)&&xpNum>=0?Math.floor(xpNum):0;
+ const rawAttrs=Array.isArray(raw.attributes)?raw.attributes:[];
+ base.legacyAttributes=Array.isArray(raw.legacyAttributes)?raw.legacyAttributes:[];
+ rawAttrs.filter(a=>a&&a.code==='INT').forEach(a=>base.legacyAttributes.push({...a,code:'INT',name:'Legacy Intelligence'}));
+ const activeAttrs=rawAttrs.filter(a=>a&&a.code&&a.code!=='INT');
+ base.attributes=activeAttrs.map(a=>({code:String(a.code),name:String(a.name||a.code),score:(a.score===null||a.score===undefined||a.score==='')?null:a.score}));
+ const ensure=(code,name)=>{if(!base.attributes.some(a=>a.code===code))base.attributes.push({code,name,score:null})};
+ ensure('WIT','Reasoning & Analysis');ensure('STR','Strength');ensure('END','Endurance');ensure('DIS','Discipline');
+ const order=['WIT','STR','END','DIS'];base.attributes.sort((a,b)=>order.indexOf(a.code)-order.indexOf(b.code));
+ base.skills=Array.isArray(raw.skills)?raw.skills.filter(s=>s&&typeof s==='object'&&s.id&&s.name):[];
+ base.milestones=Array.isArray(raw.milestones)?raw.milestones.filter(m=>m&&typeof m==='object'&&m.id&&m.name):[];
+ base.achievements=Array.isArray(raw.achievements)?raw.achievements.filter(a=>a&&typeof a==='object'&&a.name):[];
+ base.transactions=Array.isArray(raw.transactions)?raw.transactions.filter(t=>t&&typeof t==='object'&&t.milestoneId):[];
+ base.assessments=Array.isArray(raw.assessments)?raw.assessments.filter(x=>x&&typeof x==='object'&&x.id&&x.attr&&x.type):[];
+ base.missions=Array.isArray(raw.missions)?raw.missions.filter(m=>m&&typeof m==='object'&&m.id&&m.title):[];
+ base.archivedMissions=Array.isArray(raw.archivedMissions)?raw.archivedMissions.filter(m=>m&&typeof m==='object'&&m.id&&m.title):[];
+ base.missionLogs=Array.isArray(raw.missionLogs)?raw.missionLogs.filter(l=>l&&typeof l==='object'&&l.missionId&&l.periodKey):[];
+ base.xpByDate=(raw.xpByDate&&typeof raw.xpByDate==='object'&&!Array.isArray(raw.xpByDate))?raw.xpByDate:{};
+ base.disStartIso=(typeof raw.disStartIso==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(raw.disStartIso))?raw.disStartIso:localIsoDate();
+ base.statAlgorithmVersion=STAT_ALGORITHM_VERSION;
+ base.prefs={sound:raw.prefs&&typeof raw.prefs.sound==='boolean'?raw.prefs.sound:true,vibrate:raw.prefs&&typeof raw.prefs.vibrate==='boolean'?raw.prefs.vibrate:true};
+ // Begin reliable DIS history at migration; older logs remain preserved but are not re-scored with unknown mission targets.
+ const start=base.disStartIso;
+ base.missions.forEach(m=>{
+  if(!Array.isArray(m.history)||!m.history.length){
+   m.history=[{effectiveIso:start,cadence:m.cadence==='daily'?'daily':'weekly',targetPerPeriod:m.cadence==='daily'?1:Math.max(1,Number(m.targetPerPeriod)||1),xpPerPeriod:Math.max(1,Number(m.xpPerPeriod)||1)}];
+  }
+ });
+ return base;
+}
+
+let data=load();
+function load(){
+ try{
+  const raw=localStorage.getItem(KEY);
+  return normalizeData(raw?JSON.parse(raw):cloneDefaults());
+ }catch(e){
+  return normalizeData(cloneDefaults());
+ }
+}
+function save(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(data));
+ }catch(e){
+  alert('Could not save data in this browser. Check storage settings or private browsing mode, and export a backup.');
+ }
+ render();
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+// Option B+ XP curve: 250 XP for L1→L2, +150 XP per subsequent level
+function xpForLevel(level){return 250+150*(Math.max(1,level)-1)}
+function levelInfo(xp){
+ let level=1, rem=Math.max(0,Math.floor(Number(xp)||0));
+ while(rem>=xpForLevel(level)){
+  rem-=xpForLevel(level);
+  level++;
+ }
+ const needed=xpForLevel(level);
+ return {level,current:rem,needed,pct:Math.min(100,(rem/needed)*100)};
+}
+function rankTitle(level){
+ if(level>=20)return 'Master';
+ if(level>=15)return 'Veteran';
+ if(level>=10)return 'Specialist';
+ if(level>=6)return 'Practitioner';
+ if(level>=3)return 'Apprentice';
+ return 'Initiate';
+}
+
+// Score (0–100) ↔ Humble Level (0–6)
+function tierForScore(score){
+ if(score===null||score===undefined||!Number.isFinite(Number(score)))return {level:0,label:'Unassessed'};
+ const s=Math.max(0,Math.min(100,Math.round(Number(score))));
+ if(s===0)return {level:0,label:LEVEL_NAMES[0]};
+ if(s<20)return {level:1,label:LEVEL_NAMES[1]};
+ if(s<35)return {level:2,label:LEVEL_NAMES[2]};
+ if(s<55)return {level:3,label:LEVEL_NAMES[3]};
+ if(s<75)return {level:4,label:LEVEL_NAMES[4]};
+ if(s<90)return {level:5,label:LEVEL_NAMES[5]};
+ return {level:6,label:LEVEL_NAMES[6]};
+}
+function interpAsc(val,anchors){
+ const n=Number(val);
+ if(!Number.isFinite(n)||n<0)return null;
+ if(n<=anchors[0][0])return anchors[0][1];
+ for(let i=1;i<anchors.length;i++){
+  const [x0,y0]=anchors[i-1],[x1,y1]=anchors[i];
+  if(n<=x1){const t=(n-x0)/(x1-x0);return Math.round(y0+t*(y1-y0));}
+ }
+ return anchors[anchors.length-1][1];
+}
+function interpDesc(val,anchors){
+ const n=Number(val);
+ if(!Number.isFinite(n)||n<=0)return null;
+ if(n>=anchors[0][0])return anchors[0][1];
+ for(let i=1;i<anchors.length;i++){
+  const [x0,y0]=anchors[i-1],[x1,y1]=anchors[i];
+  if(n>=x1){const t=(x0-n)/(x0-x1);return Math.round(y0+t*(y1-y0));}
+ }
+ return anchors[anchors.length-1][1];
+}
+function epley(weight,reps){
+ const w=Number(weight),r=Number(reps);
+ if(!Number.isFinite(w)||!Number.isFinite(r)||w<=0||!Number.isInteger(r)||r<1||r>10)return null;
+ return r===1?w:w*(1+r/30);
+}
+
+function localIsoDate(d){
+ const dt=d||new Date();
+ const y=dt.getFullYear();
+ const m=String(dt.getMonth()+1).padStart(2,'0');
+ const day=String(dt.getDate()).padStart(2,'0');
+ return `${y}-${m}-${day}`;
+}
+function parseIsoLocal(iso){
+ const [y,m,d]=(iso||'').split('-').map(Number);
+ return new Date(y,m-1,d);
+}
+function addDaysIso(iso,days){
+ const dt=parseIsoLocal(iso);
+ dt.setDate(dt.getDate()+days);
+ return localIsoDate(dt);
+}
+function weekStartIso(dateOrIso){
+ const dt=typeof dateOrIso==='string'?parseIsoLocal(dateOrIso):new Date(dateOrIso.getTime());
+ const dow=dt.getDay();
+ const diff=(dow===0?-6:1-dow);
+ dt.setDate(dt.getDate()+diff);
+ return localIsoDate(dt);
+}
+function currentPeriodKey(cadence){
+ return cadence==='daily'?localIsoDate():weekStartIso(new Date());
+}
+function getMissionLog(missionId,periodKey){
+ return data.missionLogs.find(l=>l.missionId===missionId&&l.periodKey===periodKey)||null;
+}
+function getMissionCount(missionId,periodKey){
+ return getMissionLog(missionId,periodKey)?.count||0;
+}
+function expectedMissionXp(count,target,xpPerPeriod){
+ if(!(target>0)||!(xpPerPeriod>0))return 0;
+ return Math.round((Math.min(count,target)/target)*xpPerPeriod);
+}
+function allMissionRecords(){return [...(data.missions||[]),...(data.archivedMissions||[])];}
+function missionConfigAt(m,iso){
+ const hist=Array.isArray(m.history)?m.history:[];
+ let found=null;
+ hist.forEach(h=>{if((h.effectiveIso||'')<=iso&&(!found||(h.effectiveIso||'')>=(found.effectiveIso||'')))found=h;});
+ if(found)return found;
+ return {effectiveIso:m.createdIso||data.disStartIso||iso,cadence:m.cadence==='daily'?'daily':'weekly',targetPerPeriod:m.cadence==='daily'?1:Math.max(1,Number(m.targetPerPeriod)||1),xpPerPeriod:Math.max(1,Number(m.xpPerPeriod)||1)};
+}
+function computeDisAt(refIso){
+ const cutoff=refIso||localIsoDate();
+ const windowStart=addDaysIso(cutoff,-29);
+ const startIso=(data.disStartIso&&data.disStartIso>windowStart)?data.disStartIso:windowStart;
+ const lastCompleteDay=addDaysIso(cutoff,-1);
+ if(lastCompleteDay<startIso)return {score:null,consistency:null,reliability:null,completion:null,planned:0,done:0,status:'Unassessed'};
+ let planned=0,done=0,periods=0,fully=0;
+ const weekly={};
+ const missions=allMissionRecords();
+ missions.forEach(m=>{
+  const created=m.createdIso||data.disStartIso||startIso;
+  const archived=m.archivedIso||null;
+  // Daily missions: count only complete days on which the mission was active.
+  for(let day=startIso;day<=lastCompleteDay;day=addDaysIso(day,1)){
+   const cfg=missionConfigAt(m,day);
+   if(cfg.cadence!=='daily'||created>day||(archived&&archived<=day))continue;
+   const log=getMissionLog(m.id,day),target=1,got=Math.min(target,Math.max(0,Number(log?.count)||0));
+   planned+=target;done+=got;periods++;if(got>=target)fully++;
+   const wk=weekStartIso(day);weekly[wk]??={planned:0,done:0};weekly[wk].planned+=target;weekly[wk].done+=got;
+  }
+  // Weekly missions: only score complete Monday-Sunday periods fully inside the window.
+  let wk=weekStartIso(startIso);
+  if(wk<startIso)wk=addDaysIso(wk,7);
+  while(addDaysIso(wk,6)<=lastCompleteDay){
+   const cfg=missionConfigAt(m,wk);
+   const weekEnd=addDaysIso(wk,6);
+   if(cfg.cadence==='weekly'&&created<=wk&&(!archived||archived>weekEnd)){
+    const target=Math.max(1,Math.floor(Number(cfg.targetPerPeriod)||1));
+    const log=getMissionLog(m.id,wk),got=Math.min(target,Math.max(0,Number(log?.count)||0));
+    planned+=target;done+=got;periods++;if(got>=target)fully++;
+    weekly[wk]??={planned:0,done:0};weekly[wk].planned+=target;weekly[wk].done+=got;
+   }
+   wk=addDaysIso(wk,7);
+  }
+ });
+ if(!planned)return {score:null,consistency:null,reliability:null,completion:null,planned:0,done:0,status:'Unassessed'};
+ const eligibleWeeks=Object.entries(weekly).filter(([wk,w])=>w.planned>0&&wk>=startIso&&addDaysIso(wk,6)<=lastCompleteDay).map(([,w])=>w);
+ const consistency=eligibleWeeks.length?Math.round(eligibleWeeks.filter(w=>w.done/w.planned>=0.5).length/eligibleWeeks.length*100):null;
+ const reliability=periods?Math.round(fully/periods*100):null;
+ const completion=planned?Math.round(done/planned*100):null;
+ const parts=[{v:consistency,w:.4},{v:reliability,w:.35},{v:completion,w:.25}].filter(x=>x.v!==null);
+ const weight=parts.reduce((a,x)=>a+x.w,0);
+ const score=weight?Math.round(parts.reduce((a,x)=>a+x.v*x.w,0)/weight):null;
+ return {score,consistency,reliability,completion,planned,done,periods,fully,status:'Complete'};
+}
+function latestAssessments(code,cutoffIso){
+ const entries=data.assessments.filter(x=>x.attr===code&&(!cutoffIso||(x.isoDate||'')<=cutoffIso));
+ const latest={};
+ entries.forEach(e=>{const prev=latest[e.type];if(!prev||(e.isoDate||'')>=(prev.isoDate||''))latest[e.type]=e;});
+ return latest;
+}
+function averageScores(items){const vals=items.map(x=>Number(x)).filter(Number.isFinite);return vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):null;}
+function calculateStat(code,cutoffIso){
+ if(code==='DIS')return computeDisAt(cutoffIso||localIsoDate());
+ const latest=latestAssessments(code,cutoffIso);
+ const has=(id)=>latest[id]&&Number.isFinite(Number(latest[id].score));
+ let score=null,components={},required=[],lastIso='',lastDate='';
+
+ if(code==='WIT'){
+  required=['fluid','logical','quantitative'];
+  required.forEach(k=>components[k]=has(k)?Number(latest[k].score):null);
+  // Equal thirds: no composite is shown until all three domains are assessed.
+  score=required.every(has)?Math.round(required.reduce((a,k)=>a+components[k],0)/3):null;
+ }else if(code==='STR'){
+  required=['big3','pullups','weightedDips','pistolSquats'];
+  const power=has('big3')?Number(latest.big3.score):null;
+  const calisItems=['pullups','weightedDips','pistolSquats'].filter(has).map(k=>Number(latest[k].score));
+  const calis=averageScores(calisItems);
+  components={powerlifting:power,calisthenics:calis,pullups:has('pullups')?Number(latest.pullups.score):null,weightedDips:has('weightedDips')?Number(latest.weightedDips.score):null,pistolSquats:has('pistolSquats')?Number(latest.pistolSquats.score):null};
+  const branches=[];if(power!==null)branches.push({v:power,w:.5});if(calis!==null)branches.push({v:calis,w:.5});
+  const w=branches.reduce((a,x)=>a+x.w,0);score=w?Math.round(branches.reduce((a,x)=>a+x.v*x.w,0)/w):null;
+ }else if(code==='END'){
+  required=['run5k','plank','deadhang'];
+  const weights={run5k:.5,plank:.3,deadhang:.2};
+  required.forEach(k=>components[k]=has(k)?Number(latest[k].score):null);
+  const available=required.filter(has),w=available.reduce((a,k)=>a+weights[k],0);
+  score=w?Math.round(available.reduce((a,k)=>a+components[k]*weights[k],0)/w):null;
+  components.aerobicBaseline=has('aerobicBaseline')?latest.aerobicBaseline.rawData:null;
+ }
+ const scoredDates=required.filter(has).map(k=>latest[k].isoDate||'').filter(Boolean);
+ if(scoredDates.length){lastIso=scoredDates.sort().slice(-1)[0];const e=required.map(k=>latest[k]).filter(x=>x&&x.isoDate===lastIso).slice(-1)[0];lastDate=e?.date||lastIso;}
+ const complete=required.length>0&&required.every(has);
+ const assessed=required.some(has);
+ let status=!assessed?'Unassessed':(complete?'Complete':'Partial');
+ if(scoredDates.some(iso=>Math.floor((new Date(localIsoDate()+'T00:00:00')-parseIsoLocal(iso))/86400000)>STALE_DAYS))status='Stale';
+ return {score,components,required,latestByType:latest,lastDate,lastIso,status};
+}
+function computeAttr(code){
+ if(code==='DIS'){
+  const dis=computeDisAt(localIsoDate()),tier=tierForScore(dis.score);
+  return {code,name:'Discipline',...dis,level:tier.level,levelLabel:tier.label,latestByType:{},lastDate:dis.planned?'Rolling 30 days':'',lastIso:''};
+ }
+ const result=calculateStat(code),tier=tierForScore(result.score);
+ return {code,name:ATTR_CONFIG[code]?.name||code,...result,level:tier.level,levelLabel:tier.label};
+}
+function attrScoreAt(code,cutoffIso){return calculateStat(code,cutoffIso).score;}
+function attrTrends(code,currentScore){
+ const now=parseIsoLocal(localIsoDate());
+ const windows=[{label:'1M',days:30},{label:'3M',days:90},{label:'6M',days:180}];
+ return windows.map(w=>{
+  const d=new Date(now.getTime());d.setDate(d.getDate()-w.days);
+  const past=attrScoreAt(code,localIsoDate(d));
+  if(currentScore===null||past===null)return {label:w.label,delta:null};
+  return {label:w.label,delta:currentScore-past};
+ });
+}
+
+function fmtDelta(delta){
+ if(delta===null)return {text:'—',cls:'trend-flat'};
+ if(delta>0)return {text:'+'+delta,cls:'trend-up'};
+ if(delta<0)return {text:String(delta),cls:'trend-down'};
+ return {text:'0',cls:'trend-flat'};
+}
+
+function fmtTime(sec){
+ const s=Math.max(0,Math.round(sec));
+ const m=Math.floor(s/60), r=s%60;
+ return m+':'+String(r).padStart(2,'0');
+}
+
+function go(id){
+ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));
+ const navTarget=id==='attribute'?'dashboard':id;
+ document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.go===navTarget));
+ window.scrollTo({top:0,behavior:'smooth'});
+ if(id==='milestones'){fillSkillSelect();fillMissionMilestoneSelect();setMileTab(activeMileTab);}
+}
+function setMileTab(tab){
+ activeMileTab=tab==='missions'?'missions':'milestones';
+ document.getElementById('tabMilestones').classList.toggle('active',activeMileTab==='milestones');
+ document.getElementById('tabMissions').classList.toggle('active',activeMileTab==='missions');
+ document.getElementById('milestonesPanel').style.display=activeMileTab==='milestones'?'block':'none';
+ document.getElementById('missionsPanel').style.display=activeMileTab==='missions'?'block':'none';
+ if(activeMileTab==='missions')fillMissionMilestoneSelect();
+}
+function openMissionsTab(){
+ activeMileTab='missions';
+ go('milestones');
+}
+function openAttr(code){
+ activeAttr=code;
+ hideForm('assessmentForm');
+ renderAttrView();
+ go('attribute');
+}
+function showForm(id){document.getElementById(id).style.display='block';if(id==='milestoneForm')fillSkillSelect()}
+function hideForm(id){document.getElementById(id).style.display='none'}
+
+function renderMissionRow(m,compact){
+ const cfg=missionConfigAt(m,localIsoDate());
+ const cadence=cfg.cadence==='daily'?'daily':'weekly';
+ const pk=currentPeriodKey(cadence);
+ const count=getMissionCount(m.id,pk);
+ const target=cadence==='daily'?1:Math.max(1,Number(cfg.targetPerPeriod)||1);
+ const unit=cadence==='daily'?'/day':'/wk';
+ const msName=m.milestoneId?(data.milestones.find(x=>x.id===m.milestoneId)?.name||'Linked milestone'):'General';
+ const controls=cadence==='daily'
+  ?`<button type="button" class="btn sm ${count>=1?'primary':''}" onclick="stepMission('${esc(m.id)}',${count>=1?-1:1})">${count>=1?'✓ Done':'Mark'}</button>`
+  :`<div class="mstep"><button type="button" class="btn sm" ${count<=0?'disabled':''} onclick="stepMission('${esc(m.id)}',-1)">−</button><span class="cnt">${count}/${target}</span><button type="button" class="btn sm ${count>=target?'':'primary'}" ${count>=target?'disabled':''} onclick="stepMission('${esc(m.id)}',1)">+</button></div>`;
+ const meta=`${cadence==='daily'?'Daily':'Weekly'} · +${esc(cfg.xpPerPeriod||m.xpPerPeriod)} XP${unit} · ${esc(msName)}`;
+ const extra=compact?'':`<div class="actions" style="margin-top:8px"><button class="btn sm" onclick="editMission('${esc(m.id)}')">Edit</button><button class="btn ghost sm" style="color:var(--red)" onclick="deleteMission('${esc(m.id)}')">Delete</button></div>`;
+ return `<div class="item"><div class="row"><div style="min-width:0"><b>${esc(m.title)}</b><div class="mini">${meta}</div></div>${controls}</div>${extra}</div>`;
+}
+
+function render(){
+ const info=levelInfo(data.xp);
+ document.getElementById('profileName').textContent=data.profile;
+ document.getElementById('rankLabel').textContent='CHARACTER PROFILE · '+rankTitle(info.level).toUpperCase();
+ document.getElementById('totalXp').textContent=data.xp.toLocaleString()+' XP';
+ document.getElementById('levelPill').textContent='LEVEL '+info.level;
+ document.getElementById('levelText').textContent='Level '+info.level+' · '+rankTitle(info.level);
+ document.getElementById('nextText').textContent=info.current.toLocaleString()+' / '+info.needed.toLocaleString()+' XP';
+ document.getElementById('xpBar').style.width=info.pct.toFixed(1)+'%';
+ const todayXp=Math.max(0,Math.floor(Number((data.xpByDate||{})[localIsoDate()])||0));
+ const momEl=document.getElementById('momentumLine');
+ if(momEl){
+  momEl.classList.toggle('active',todayXp>0);
+  momEl.textContent=todayXp>0
+   ?`Today: +${todayXp} XP · Keep the momentum going.`
+   :'One small rep today beats zero.';
+ }
+
+ document.getElementById('statCards').innerHTML=data.attributes.map(a=>{
+  const c=computeAttr(a.code);
+  return `<button type="button" class="stat" onclick="openAttr('${esc(a.code)}')"><small>${esc(a.code)}</small><b>${c.score==null?'—':c.score}</b><div class="mini">${esc(a.name)}</div><span class="lvl-badge">${c.score!==null?'LVL '+c.level:'LVL 0 · '+c.status}</span></button>`;
+ }).join('');
+
+ const mq=document.getElementById('missionQuickList');
+ if(mq){
+  mq.innerHTML=data.missions.length
+   ?data.missions.map(m=>renderMissionRow(m,true)).join('')
+   :`<div class="empty">No missions yet. Add a small weekly or daily habit to build steady XP and DIS.</div><div class="actions" style="margin-top:6px"><button class="btn sm primary" onclick="openMissionsTab();openNewMissionForm()">+ Add mission</button></div>`;
+ }
+ const ml=document.getElementById('missionList');
+ if(ml){
+  ml.innerHTML=data.missions.length
+   ?data.missions.map(m=>renderMissionRow(m,false)).join('')
+   :`<div class="empty">No missions yet. Link a weekly (10% XP) or daily (2.5% XP) habit to any milestone.</div>`;
+ }
+
+ const active=data.milestones.filter(m=>!m.done);
+ document.getElementById('focusList').innerHTML=active.length?active.slice(0,3).map(m=>`<div class="item"><div class="row"><b>${esc(m.name)}</b><span class="tag">${esc(m.xp)} XP</span></div><div class="mini">${esc(skillName(m.skillId))} · Evidence ${esc(m.evidenceClass)}</div></div>`).join(''):'<div class="empty">No active milestones. Add one to define your next meaningful achievement.</div>';
+ document.getElementById('recentList').innerHTML=data.achievements.length?data.achievements.slice(-3).reverse().map(a=>`<div class="item"><b>${esc(a.name)}</b><div class="mini">${esc(a.date)} · +${esc(a.xp)} XP</div></div>`).join(''):'<div class="empty">No achievements recorded yet.</div>';
+ function renderSkillItem(s){
+  const total=data.milestones.filter(m=>m.skillId===s.id).length;
+  const done=data.milestones.filter(m=>m.skillId===s.id&&m.done).length;
+  const pct=total?Math.round((done/total)*100):0;
+  return `<div class="item"><div class="row"><div><b>${esc(s.name)}</b><div class="mini">${done} / ${total} milestones completed</div></div><span class="tag">${s.level?`Level ${s.level}`:'Unassessed'}</span></div>${total?`<div class="progress" style="margin-top:8px;height:5px"><span style="width:${pct}%"></span></div>`:''}${s.criteria?`<p class="notice" style="margin:8px 0 0">${esc(s.criteria)}</p>`:''}<div class="actions" style="margin-top:8px"><button class="btn sm" onclick="editSkill('${esc(s.id)}')">Edit</button><button class="btn ghost sm" style="color:var(--red)" onclick="deleteSkill('${esc(s.id)}')">Delete</button></div></div>`;
+ }
+ const skillBox=document.getElementById('skillList');
+ if(!data.skills.length){
+  skillBox.innerHTML='<div class="card"><div class="empty">No skills yet. Add a skill branch to begin.</div></div>';
+ }else{
+  const groups={};
+  data.skills.forEach(s=>{
+   const cat=(s.category||'').trim()||'Uncategorized';
+   if(!groups[cat])groups[cat]=[];
+   groups[cat].push(s);
+  });
+  const sortedCats=Object.keys(groups).sort((a,b)=>{
+   if(a==='Uncategorized')return 1;
+   if(b==='Uncategorized')return -1;
+   return a.localeCompare(b);
+  });
+  skillBox.innerHTML=sortedCats.map(cat=>
+   `<div class="section-head" style="margin:18px 2px 6px"><div class="eyebrow">${esc(cat.toUpperCase())}</div><div class="mini">${groups[cat].length}</div></div>`+
+   `<div class="card" style="margin-top:4px">${groups[cat].map(renderSkillItem).join('')}</div>`
+  ).join('');
+ }
+ document.getElementById('milestoneList').innerHTML=data.milestones.length?data.milestones.map(m=>`<div class="item"><div class="row"><b style="${m.done?'text-decoration:line-through;color:var(--muted)':''}">${esc(m.name)}</b><span class="tag">${m.done?'Completed':esc(m.xp)+' XP'}</span></div><div class="mini">${esc(skillName(m.skillId))} · Class ${esc(m.evidenceClass)}${m.source?' · '+esc(m.source):''}${m.result?' · Result: '+esc(m.result):''}</div>${m.requirement?`<p class="notice">${esc(m.requirement)}</p>`:''}${m.note?`<div class="mini" style="margin-top:4px">${esc(m.note)}</div>`:''}${m.done?`<div class="row" style="margin-top:6px"><div class="mini">Verified ${esc(m.date||'')}</div><button class="btn ghost sm" style="color:var(--red)" onclick="deleteMilestone('${esc(m.id)}')">Delete</button></div>`:`<div class="actions"><button class="btn primary" onclick="completeMilestone('${esc(m.id)}')">Mark as achieved</button><button class="btn" onclick="editMilestone('${esc(m.id)}')">Edit</button><button class="btn ghost" style="color:var(--red)" onclick="deleteMilestone('${esc(m.id)}')">Delete</button></div>`}</div>`).join(''):'<div class="empty">No milestones defined. Add a measurable outcome and its evidence requirement.</div>';
+ document.getElementById('achievementList').innerHTML=data.achievements.length?data.achievements.map((a,idx)=>({a,idx})).reverse().map(({a,idx})=>`<div class="item"><div class="row"><b>${esc(a.name)}</b><span class="tag">+${esc(a.xp)} XP</span></div><div class="mini">${esc(a.date)} · ${esc(a.evidenceClass)} evidence · ${esc(a.skill)}${a.source?' · '+esc(a.source):''}${a.result?' · Result: '+esc(a.result):''}</div>${a.requirement?`<p class="notice">${esc(a.requirement)}</p>`:''}${a.note?`<div class="mini" style="margin-top:4px">${esc(a.note)}</div>`:''}<div class="actions" style="margin-top:8px"><button class="btn ghost sm" style="color:var(--red)" onclick="deleteAchievement(${idx})">Delete</button></div></div>`).join(''):'<div class="empty">Completed milestones will appear here with their evidence details.</div>';
+ document.getElementById('settingName').value=data.profile;
+ document.getElementById('settingSound').checked=!(data.prefs&&data.prefs.sound===false);
+ document.getElementById('settingVibrate').checked=!(data.prefs&&data.prefs.vibrate===false);
+
+ if(document.getElementById('attribute').classList.contains('active')){
+  renderAttrView();
+ }
+}
+
+function renderAttrView(){
+ const cfg=ATTR_CONFIG[activeAttr];
+ if(!cfg)return;
+ const c=computeAttr(activeAttr);
+ const isDis=activeAttr==='DIS';
+ const trends=attrTrends(activeAttr,c.score);
+ const trendHtml=`<div class="trend-grid">`+trends.map(t=>{
+  const f=fmtDelta(t.delta);
+  return `<div class="trend-box"><small>${t.label} TREND</small><b class="${f.cls}">${f.text}</b></div>`;
+ }).join('')+`</div>`;
+ document.getElementById('attrPrimaryAction').style.display=isDis?'none':'flex';
+ document.getElementById('attrHero').innerHTML=
+  `<div class="eyebrow">ATTRIBUTE ${isDis?'CONSISTENCY':'ASSESSMENT'} · ${esc(cfg.code)}</div>`+
+  `<h1>${esc(cfg.name)}</h1>`+
+  `<div class="sub">${esc(cfg.desc)}</div>`+
+  `<div class="score-line"><span class="big">${c.score==null?'—':c.score}</span><span class="of">${c.score==null?' / 100':'/ 100'}</span><span class="tag gold">${c.score!==null?'L'+c.level+' · '+esc(c.levelLabel):'L0 · Unassessed'}</span><span class="tag">${esc(c.status||'Unassessed')}</span></div>`+
+  `<div class="mini">${isDis?(c.planned?`${c.done} / ${c.planned} planned mission reps completed in the last 30 days.`:'Add a weekly or daily mission to start tracking Discipline.'):(c.lastDate?'Last tested: '+esc(c.lastDate)+' · Inactivity never lowers your score.':'No assessments logged yet.')}</div>`+
+  trendHtml;
+
+ if(isDis){
+  document.getElementById('attrBenchmarks').innerHTML=`<div class="item"><b>DIS components</b><div class="mini">Consistency (40%): ${c.consistency??'—'}% · Reliability (35%): ${c.reliability??'—'}% · Completion (25%): ${c.completion??'—'}%</div><div class="mini">Only completed daily periods and complete Monday–Sunday periods are scored. New mission settings take effect at the next period boundary. DIS v2 tracking starts on the upgrade date; older logs are preserved but excluded because past mission targets may have changed.</div></div>`+(data.missions.length?data.missions.map(m=>renderMissionRow(m,true)).join('')+`<div class="actions"><button class="btn sm" onclick="openMissionsTab()">Manage missions</button></div>`:`<div class="empty">No active missions yet.</div><div class="actions"><button class="btn sm primary" onclick="openMissionsTab();openNewMissionForm()">+ Add mission</button></div>`);
+  const recentLogs=data.missionLogs.slice().sort((a,b)=>(b.periodKey||'').localeCompare(a.periodKey||'')).slice(0,15);
+  document.getElementById('attrHistory').innerHTML=recentLogs.length
+   ?recentLogs.map(l=>{
+     const m=allMissionRecords().find(x=>x.id===l.missionId);
+     const title=m?m.title:'Unknown mission';
+     const cadence=l.cadenceSnapshot||(m?missionConfigAt(m,l.periodKey).cadence:'weekly');
+     const target=l.targetSnapshot||(cadence==='daily'?1:Math.max(1,Number(m?.targetPerPeriod)||1));
+     const periodLabel=cadence==='daily'?l.periodKey:'Week of '+l.periodKey;
+     return `<div class="item"><div class="row"><div><b>${esc(title)}</b><div class="mini">${esc(periodLabel)} · ${l.count} / ${target} reps</div></div><span class="tag">+${l.awardedXp||0} XP</span></div></div>`;
+    }).join('')
+   :`<div class="empty">Your mission check-in history will appear here.</div>`;
+  return;
+ }
+
+ const componentSummary=activeAttr==='STR'?`<div class="item"><b>Branch scores</b><div class="mini">Powerlifting (50%): ${c.components?.powerlifting??'—'} · Calisthenics (50%): ${c.components?.calisthenics??'—'}</div></div>`:activeAttr==='WIT'?`<div class="item"><b>WIT formula</b><div class="mini">(Fluid Reasoning + Logical & Critical Thinking + Quantitative Reasoning) ÷ 3. All three are required for a composite score.</div></div>`:activeAttr==='END'?`<div class="item"><b>END weighting</b><div class="mini">5 km Run 50% · Plank 30% · Dead Hang 20%. Missing benchmarks are excluded and remaining weights are renormalized; status remains Partial.</div></div>`:'';
+ document.getElementById('attrBenchmarks').innerHTML=componentSummary+cfg.types.map(t=>{
+  const latest=c.latestByType[t.id];
+  if(!latest)return `<div class="item"><div class="row"><b>${esc(t.label)}</b><span class="mini">Not tested</span></div></div>`;
+  if(t.id==='aerobicBaseline'){
+   const d=latest.rawData||{};
+   return `<div class="item"><div class="row"><b>${esc(t.label)}</b><span class="tag">Tracking only</span></div><div class="mini">${esc(latest.rawText)} · ${esc(latest.date)}${latest.source?' · '+esc(latest.source):''}</div></div>`;
+  }
+  const tier=tierForScore(latest.score);
+  return `<div class="item"><div class="row"><b>${esc(t.label)}</b><span class="tag gold">${latest.score} · L${tier.level}</span></div><div class="mini">${esc(latest.rawText)} · Class ${esc(latest.evidenceClass)} · ${esc(latest.date)}${latest.source?' · '+esc(latest.source):''}</div></div>`;
+ }).join('')+
+ (activeAttr==='WIT'&&data.assessments.some(x=>x.attr==='INT')?`<div class="item"><b>Legacy INT assessments</b><div class="mini">${data.assessments.filter(x=>x.attr==='INT').length} preserved historical record(s). Not mapped to WIT because language and older test categories do not necessarily measure the new domains.</div></div>`:'')+
+ (activeAttr==='DIS'?`<div class="item"><b>Discipline components</b><div class="mini">Consistency: ${c.consistency??'—'}% · Reliability: ${c.reliability??'—'}% · Completion: ${c.completion??'—'}%</div></div>`:'');
+
+ const hist=data.assessments.filter(x=>x.attr===activeAttr).slice().reverse();
+ document.getElementById('attrHistory').innerHTML=(hist.length?hist.map(e=>{
+  const tier=tierForScore(e.score);
+  return `<div class="item"><div class="row"><div><b>${esc(e.label)}</b><div class="mini">${esc(e.rawText)} · ${esc(e.date)} · Class ${esc(e.evidenceClass)}${e.source?' · '+esc(e.source):''}</div>${e.note?`<div class="mini" style="margin-top:3px">${esc(e.note)}</div>`:''}</div><div style="text-align:right"><span class="tag">${e.score===null?'Tracking only':e.score+' · L'+tier.level}</span><div><button class="btn ghost sm" style="margin-top:4px;color:var(--red)" onclick="deleteAssessment('${esc(e.id)}')">Delete</button></div></div></div></div>`;
+ }).join(''):'<div class="empty">Your logged tests for '+esc(cfg.code)+' will appear here.</div>')+(activeAttr==='WIT'&&data.assessments.some(x=>x.attr==='INT')?`<div class="item"><b>Archived INT history · not included in WIT</b>${data.assessments.filter(x=>x.attr==='INT').slice().reverse().map(e=>`<div class="mini">${esc(e.label||e.type)} · ${esc(e.rawText||'')} · ${esc(e.date||e.isoDate||'')}</div>`).join('')}</div>`:'');
+}
+
+function openAssessmentForm(){
+ const cfg=ATTR_CONFIG[activeAttr];
+ if(!cfg)return;
+ document.getElementById('assessFormTitle').textContent='Log '+cfg.code+' assessment';
+ const sel=document.getElementById('assessType');
+ sel.innerHTML=cfg.types.map(t=>`<option value="${esc(t.id)}">${esc(t.label)}</option>`).join('');
+ document.getElementById('assessClass').value=activeAttr==='WIT'?'C':'B';
+ document.getElementById('assessSource').value=activeAttr==='WIT'?'':'Self';
+ document.getElementById('assessNote').value='';
+ renderAssessInputs();
+ showForm('assessmentForm');
+}
+
+function renderAssessInputs(){
+ const type=document.getElementById('assessType').value;
+ const box=document.getElementById('assessDynamicFields');
+ if(type==='big3'){
+  box.innerHTML=`<label>Bodyweight (kg)</label><input id="fBw" type="number" step="0.1" min="20" placeholder="e.g. 65" oninput="updateAssessPreview()">`+
+   `<div class="formrow"><div><label>Bench (kg)</label><input id="fBenchW" type="number" step="0.5" min="0.1" placeholder="e.g. 40" oninput="updateAssessPreview()"></div><div><label>Bench reps (1–10)</label><input id="fBenchR" type="number" min="1" max="10" placeholder="e.g. 5" oninput="updateAssessPreview()"></div></div>`+
+   `<div class="formrow"><div><label>Squat (kg)</label><input id="fSquatW" type="number" step="0.5" min="0.1" placeholder="e.g. 60" oninput="updateAssessPreview()"></div><div><label>Squat reps (1–10)</label><input id="fSquatR" type="number" min="1" max="10" placeholder="e.g. 5" oninput="updateAssessPreview()"></div></div>`+
+   `<div class="formrow"><div><label>Deadlift (kg)</label><input id="fDeadW" type="number" step="0.5" min="0.1" placeholder="e.g. 70" oninput="updateAssessPreview()"></div><div><label>Deadlift reps (1–10)</label><input id="fDeadR" type="number" min="1" max="10" placeholder="e.g. 5" oninput="updateAssessPreview()"></div></div>`+
+   `<div class="mini">All three lifts are required for the Powerlifting benchmark. Epley estimates are limited to 1–10 reps.</div>`;
+ }else if(type==='pullups'){
+  box.innerHTML=`<label>Max clean pull-ups (reps)</label><input id="fReps" type="number" min="0" step="1" placeholder="e.g. 8" oninput="updateAssessPreview()">`;
+ }else if(type==='weightedDips'){
+  box.innerHTML=`<div class="formrow"><div><label>Bodyweight (kg)</label><input id="fDipBw" type="number" min="20" step="0.1" placeholder="e.g. 65" oninput="updateAssessPreview()"></div><div><label>Added weight (kg)</label><input id="fDipAdded" type="number" min="0" step="0.5" value="0" oninput="updateAssessPreview()"></div></div><label>Clean reps (1–10)</label><input id="fDipReps" type="number" min="1" max="10" step="1" placeholder="e.g. 5" oninput="updateAssessPreview()"><div class="mini">Score uses estimated total system-load 1RM divided by bodyweight. Use consistent depth and full lockout.</div>`;
+ }else if(type==='pistolSquats'){
+  box.innerHTML=`<div class="formrow"><div><label>Left leg · clean reps</label><input id="fPistolLeft" type="number" min="0" step="1" placeholder="e.g. 6" oninput="updateAssessPreview()"></div><div><label>Right leg · clean reps</label><input id="fPistolRight" type="number" min="0" step="1" placeholder="e.g. 4" oninput="updateAssessPreview()"></div></div><div class="mini">The weaker leg determines the score. Use the same depth standard on both sides.</div>`;
+ }else if(type==='run5k'||type==='plank'||type==='deadhang'){
+  box.innerHTML=`<div class="formrow"><div><label>Minutes</label><input id="fMin" type="number" min="0" placeholder="e.g. 28" oninput="updateAssessPreview()"></div><div><label>Seconds</label><input id="fSec" type="number" min="0" max="59" placeholder="e.g. 30" oninput="updateAssessPreview()"></div></div>`;
+ }else if(type==='aerobicBaseline'){
+  box.innerHTML=`<div class="formrow"><div><label>Distance (km)</label><input id="fBaseDistance" type="number" min="0.01" step="0.01" placeholder="e.g. 3.04" oninput="updateAssessPreview()"></div><div><label>Duration · minutes</label><input id="fBaseMin" type="number" min="1" step="1" placeholder="e.g. 34" oninput="updateAssessPreview()"></div></div><div class="formrow"><div><label>Seconds</label><input id="fBaseSec" type="number" min="0" max="59" step="1" value="0" oninput="updateAssessPreview()"></div><div><label>Movement mode</label><select id="fBaseMode" onchange="updateAssessPreview()"><option value="walk">Mostly brisk walking</option><option value="mixed">Walking + running intervals</option><option value="run">Mostly running</option></select></div></div><div class="mini">Tracking-only baseline. Record the actual duration; use a fixed 30-minute duration for future comparable tests. It does not contribute to the 5 km Run Score or END composite.</div>`;
+ }else{
+  box.innerHTML=`<label>Assessment / test name</label><input id="fTestName" placeholder="e.g. timed reasoning test" oninput="updateAssessPreview()"><label>Raw result / evidence</label><input id="fRawResult" placeholder="e.g. 18/20, 82%, test provider" oninput="updateAssessPreview()"><label>Score (0–100)</label><input id="fScore" type="number" min="0" max="100" step="1" placeholder="0–100" oninput="updateAssessPreview()"><div class="mini">Enter a score based on a documented test or a consistent rubric. Do not use language proficiency or IELTS as a WIT benchmark.</div>`;
+ }
+ updateAssessPreview();
+}
+
+function readAssessDraft(){
+ const type=document.getElementById('assessType').value;
+ const cfg=ATTR_CONFIG[activeAttr];
+ const typeObj=cfg.types.find(t=>t.id===type);
+ if(type==='big3'){
+  const bw=Number(document.getElementById('fBw')?.value);
+  const vals=[['bench','fBenchW','fBenchR'],['squat','fSquatW','fSquatR'],['deadlift','fDeadW','fDeadR']].map(([name,wid,rid])=>({name,weight:Number(document.getElementById(wid)?.value),reps:Number(document.getElementById(rid)?.value)}));
+  if(!(bw>0)||vals.some(x=>!Number.isFinite(x.weight)||x.weight<=0||!Number.isInteger(x.reps)||x.reps<1||x.reps>10))return null;
+  const lifts=vals.map(x=>({...x,e1rm:epley(x.weight,x.reps)}));
+  if(lifts.some(x=>x.e1rm===null))return null;
+  const total=lifts.reduce((a,x)=>a+x.e1rm,0),ratio=total/bw,score=interpAsc(ratio,ANCHORS.big3Ratio);
+  return {label:'Powerlifting · Big 3',rawText:`Total e1RM ${total.toFixed(1)} kg ÷ ${bw} kg BW = ${ratio.toFixed(2)}×`,rawData:{bw,lifts,total:Number(total.toFixed(1)),ratio:Number(ratio.toFixed(3))},score};
+ }
+ if(type==='pullups'){
+  const raw=document.getElementById('fReps')?.value;
+  if(raw===''||raw===undefined||!Number.isInteger(Number(raw))||Number(raw)<0)return null;
+  const reps=Number(raw),score=interpAsc(reps,ANCHORS.pullups);
+  return {label:'Pull-ups',rawText:`${reps} clean reps`,rawData:{reps},score};
+ }
+ if(type==='weightedDips'){
+  const bw=Number(document.getElementById('fDipBw')?.value),added=Number(document.getElementById('fDipAdded')?.value),reps=Number(document.getElementById('fDipReps')?.value);
+  if(!(bw>0)||!Number.isFinite(added)||added<0||!Number.isInteger(reps)||reps<1||reps>10)return null;
+  const totalLoad=bw+added,e1rm=epley(totalLoad,reps),ratio=e1rm/bw,score=interpAsc(ratio,ANCHORS.weightedDips);
+  return {label:'Weighted Dips',rawText:`${reps} reps · ${added} kg added · e1RM/BW ${ratio.toFixed(3)}×`,rawData:{bw,addedWeight:added,reps,totalLoad,e1rm:Number(e1rm.toFixed(2)),ratio:Number(ratio.toFixed(3))},score};
+ }
+ if(type==='pistolSquats'){
+  const leftRaw=document.getElementById('fPistolLeft')?.value,rightRaw=document.getElementById('fPistolRight')?.value;
+  if(leftRaw===''||rightRaw===''||leftRaw===undefined||rightRaw===undefined)return null;
+  const left=Number(leftRaw),right=Number(rightRaw);
+  if(!Number.isInteger(left)||!Number.isInteger(right)||left<0||right<0)return null;
+  const weaker=Math.min(left,right),score=interpAsc(weaker,ANCHORS.pistolSquats);
+  return {label:'Pistol Squats',rawText:`Left ${left} · Right ${right} · weaker leg ${weaker} reps`,rawData:{left,right,weaker},score};
+ }
+ if(type==='run5k'||type==='plank'||type==='deadhang'){
+  const m=Number(document.getElementById('fMin')?.value||0),s=Number(document.getElementById('fSec')?.value||0);
+  if(!Number.isInteger(m)||!Number.isInteger(s)||m<0||s<0||s>59)return null;
+  const total=m*60+s;
+  if(type==='run5k'&&total<600)return null;
+  if((type==='plank'||type==='deadhang')&&total<=0)return null;
+  const score=type==='run5k'?interpDesc(total,ANCHORS.run5kDesc):interpAsc(total,type==='plank'?ANCHORS.plank:ANCHORS.deadhang);
+  const label=type==='run5k'?'5 km run time':type==='plank'?'Plank hold':'Dead hang';
+  const rawText=type==='run5k'?`${fmtTime(total)} (${fmtTime(total/5)}/km)`:`${fmtTime(total)} (${total}s)`;
+  return {label,rawText,rawData:{seconds:total},score};
+ }
+ if(type==='aerobicBaseline'){
+  const distance=Number(document.getElementById('fBaseDistance')?.value),m=Number(document.getElementById('fBaseMin')?.value),sec=Number(document.getElementById('fBaseSec')?.value||0),mode=document.getElementById('fBaseMode')?.value||'walk';
+  if(!(distance>0)||!Number.isInteger(m)||m<1||!Number.isInteger(sec)||sec<0||sec>59)return null;
+  const seconds=m*60+sec,speed=distance/(seconds/3600),pace=seconds/distance;
+  const modeLabel={walk:'Mostly brisk walking',mixed:'Walking + running intervals',run:'Mostly running'}[mode]||'Mixed movement';
+  return {label:'Aerobic baseline · distance/time test',rawText:`${distance.toFixed(2)} km in ${fmtTime(seconds)} · ${speed.toFixed(2)} km/h · ${fmtTime(pace)}/km · ${modeLabel}`,rawData:{distanceKm:distance,seconds,averageSpeedKmh:Number(speed.toFixed(3)),paceSecondsPerKm:Number(pace.toFixed(1)),mode},score:null};
+ }
+ const testName=(document.getElementById('fTestName')?.value||'').trim(),rawResult=(document.getElementById('fRawResult')?.value||'').trim(),rawScore=document.getElementById('fScore')?.value;
+ if(rawScore===''||rawScore===undefined)return null;
+ const n=Number(rawScore);if(!Number.isFinite(n)||n<0||n>100)return null;
+ const score=Math.round(n);
+ return {label:testName||typeObj.label,rawText:rawResult?`${typeObj.label}: ${rawResult}`:typeObj.label,rawData:{testName,rawResult,method:'manual-or-external-rubric'},score};
+}
+
+function updateAssessPreview(){
+ const draft=readAssessDraft();
+ const box=document.getElementById('assessPreview');
+ if(!draft){box.textContent='Enter a valid result above to preview.';return;}
+ if(draft.score===null){box.innerHTML=`Tracking baseline · <b>not scored</b><div class="mini">${esc(draft.rawText)}</div>`;return;}
+ const tier=tierForScore(draft.score);
+ box.innerHTML=`Preview: <b>${draft.score} / 100</b> · <b>L${tier.level} ${esc(tier.label)}</b><div class="mini">${esc(draft.rawText)}</div>`;
+}
+
+function saveAssessment(){
+ const draft=readAssessDraft();
+ if(!draft)return alert('Please enter valid numbers for this assessment.');
+ const now=new Date();
+ data.assessments.push({
+  id:makeId(),
+  attr:activeAttr,
+  type:document.getElementById('assessType').value,
+  label:draft.label,
+  rawText:draft.rawText,
+  rawData:draft.rawData,
+  score:draft.score,
+  algorithmVersion:STAT_ALGORITHM_VERSION,
+  evidenceClass:document.getElementById('assessClass').value,
+  source:document.getElementById('assessSource').value.trim(),
+  note:document.getElementById('assessNote').value.trim(),
+  date:now.toLocaleDateString('vi-VN'),
+  isoDate:localIsoDate(now)
+ });
+ hideForm('assessmentForm');
+ save();
+}
+
+function deleteAssessment(id){
+ if(!confirm('Delete this assessment record?'))return;
+ data.assessments=data.assessments.filter(x=>x.id!==id);
+ save();
+}
+
+function skillName(id){return data.skills.find(s=>s.id===id)?.name||'General'}
+function openNewSkillForm(){
+ editingSkillId=null;
+ document.getElementById('skillFormTitle').textContent='New skill';
+ document.getElementById('skillSaveBtn').textContent='Save skill';
+ document.getElementById('skillName').value='';
+ document.getElementById('skillCategory').value='';
+ document.getElementById('skillLevel').value='0';
+ document.getElementById('skillCriteria').value='';
+ showForm('skillForm');
+ document.getElementById('skillForm').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function editSkill(id){
+ const s=data.skills.find(x=>x.id===id);
+ if(!s)return;
+ editingSkillId=id;
+ document.getElementById('skillFormTitle').textContent='Edit skill';
+ document.getElementById('skillSaveBtn').textContent='Update skill';
+ document.getElementById('skillName').value=s.name||'';
+ document.getElementById('skillCategory').value=s.category||'';
+ document.getElementById('skillLevel').value=String(s.level||0);
+ document.getElementById('skillCriteria').value=s.criteria||'';
+ showForm('skillForm');
+ document.getElementById('skillForm').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function cancelSkillForm(){
+ editingSkillId=null;
+ hideForm('skillForm');
+}
+function saveSkill(){
+ const name=document.getElementById('skillName').value.trim();
+ if(!name)return alert('Enter a skill name.');
+ const category=document.getElementById('skillCategory').value.trim();
+ const level=Number(document.getElementById('skillLevel').value)||0;
+ const criteria=document.getElementById('skillCriteria').value.trim();
+ if(editingSkillId){
+  const s=data.skills.find(x=>x.id===editingSkillId);
+  if(s){s.name=name;s.category=category;s.level=level;s.criteria=criteria;}
+ }else{
+  data.skills.push({id:makeId(),name,category,level,criteria});
+ }
+ editingSkillId=null;
+ document.getElementById('skillName').value='';
+ document.getElementById('skillCategory').value='';
+ document.getElementById('skillLevel').value='0';
+ document.getElementById('skillCriteria').value='';
+ hideForm('skillForm');
+ save();
+}
+function deleteSkill(id){
+ const s=data.skills.find(x=>x.id===id);
+ if(!s)return;
+ const linkedCount=data.milestones.filter(m=>m.skillId===id).length;
+ const msg=linkedCount
+  ?`Delete "${s.name}"? ${linkedCount} linked milestone(s) will be kept as "General / not linked".`
+  :`Delete "${s.name}"?`;
+ if(!confirm(msg))return;
+ data.milestones.forEach(m=>{if(m.skillId===id)m.skillId='';});
+ data.skills=data.skills.filter(x=>x.id!==id);
+ if(editingSkillId===id)cancelSkillForm();
+ save();
+}
+function fillMissionMilestoneSelect(){
+ const s=document.getElementById('missMilestone');
+ if(!s)return;
+ const prev=s.value;
+ s.innerHTML='<option value="">General / not linked</option>'+data.milestones.filter(m=>!m.done).map(m=>`<option value="${esc(m.id)}">${esc(m.name)} (${esc(m.xp)} XP)</option>`).join('');
+ if(prev&&[...s.options].some(o=>o.value===prev))s.value=prev;
+}
+function onMissionCadenceChange(){
+ const cad=document.getElementById('missCadence').value;
+ document.getElementById('missTargetWrap').style.display=cad==='weekly'?'block':'none';
+ document.getElementById('missXpLabel').textContent=cad==='weekly'?'XP per full week':'XP per day';
+ document.getElementById('missXpHint').textContent=cad==='weekly'
+  ?'Weekly default: 10% of linked milestone XP (proportional credit for partial weeks).'
+  :'Daily default: 25% of weekly (2.5% of milestone XP, rounded, min 1 XP).';
+ if(!editingMissionId)suggestMissionXp();
+}
+function suggestMissionXp(){
+ if(editingMissionId)return;
+ const cad=document.getElementById('missCadence').value;
+ const mid=document.getElementById('missMilestone').value;
+ const m=mid?data.milestones.find(x=>x.id===mid):null;
+ if(m){
+  const base=Number(m.xp)||100;
+  const xp=cad==='weekly'?Math.max(1,Math.round(base*0.1)):Math.max(1,Math.round(base*0.025));
+  document.getElementById('missXp').value=String(xp);
+ }else{
+  document.getElementById('missXp').value=cad==='weekly'?'20':'5';
+ }
+}
+function openNewMissionForm(){
+ editingMissionId=null;
+ fillMissionMilestoneSelect();
+ document.getElementById('missionFormTitle').textContent='New mission';
+ document.getElementById('missSaveBtn').textContent='Save mission';
+ document.getElementById('missTitle').value='';
+ document.getElementById('missCadence').value='weekly';
+ document.getElementById('missTarget').value='3';
+ document.getElementById('missMilestone').value='';
+ onMissionCadenceChange();
+ showForm('missionForm');
+ document.getElementById('missionForm').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function editMission(id){
+ const m=data.missions.find(x=>x.id===id);
+ if(!m)return;
+ editingMissionId=id;
+ fillMissionMilestoneSelect();
+ document.getElementById('missionFormTitle').textContent='Edit mission';
+ document.getElementById('missSaveBtn').textContent='Update mission';
+ document.getElementById('missTitle').value=m.title||'';
+ document.getElementById('missCadence').value=m.cadence||'weekly';
+ document.getElementById('missTarget').value=String(m.targetPerPeriod||3);
+ document.getElementById('missMilestone').value=m.milestoneId||'';
+ document.getElementById('missXp').value=String(m.xpPerPeriod||1);
+ onMissionCadenceChange();
+ showForm('missionForm');
+ document.getElementById('missionForm').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function cancelMissionForm(){
+ editingMissionId=null;
+ hideForm('missionForm');
+}
+function missionChangeEffectiveIso(cadence){
+ const today=localIsoDate();
+ if(cadence==='daily')return addDaysIso(today,1);
+ return addDaysIso(weekStartIso(today),7);
+}
+function pushMissionConfig(m,effectiveIso,cadence,targetPerPeriod,xpPerPeriod){
+ if(!Array.isArray(m.history))m.history=[];
+ m.history.push({effectiveIso,cadence,targetPerPeriod,xpPerPeriod});
+ m.history.sort((a,b)=>(a.effectiveIso||'').localeCompare(b.effectiveIso||''));
+}
+function saveMission(){
+ const title=document.getElementById('missTitle').value.trim();
+ if(!title)return alert('Enter a mission name.');
+ const cadence=document.getElementById('missCadence').value==='daily'?'daily':'weekly';
+ const targetPerPeriod=cadence==='daily'?1:Math.max(1,Math.min(14,Math.floor(Number(document.getElementById('missTarget').value)||1)));
+ const milestoneId=document.getElementById('missMilestone').value;
+ const xpPerPeriod=Math.max(1,Math.floor(Number(document.getElementById('missXp').value)||1));
+ if(editingMissionId){
+  const m=data.missions.find(x=>x.id===editingMissionId);
+  if(m){
+   const effectiveIso=missionChangeEffectiveIso((m.cadence==='weekly'||cadence==='weekly')?'weekly':'daily');
+   pushMissionConfig(m,effectiveIso,cadence,targetPerPeriod,xpPerPeriod);
+   m.title=title;m.cadence=cadence;m.targetPerPeriod=targetPerPeriod;m.milestoneId=milestoneId;m.xpPerPeriod=xpPerPeriod;
+  }
+ }else{
+  const createdIso=localIsoDate();
+  data.missions.push({id:makeId(),title,cadence,targetPerPeriod,milestoneId,xpPerPeriod,createdIso,history:[{effectiveIso:createdIso,cadence,targetPerPeriod,xpPerPeriod}]});
+ }
+ editingMissionId=null;
+ hideForm('missionForm');
+ save();
+}
+function deleteMission(id){
+ const m=data.missions.find(x=>x.id===id);
+ if(!m)return;
+ if(!confirm(`Delete mission "${m.title}"? Earned XP will stay in your total.`))return;
+ m.archivedIso=localIsoDate();
+ data.archivedMissions=data.archivedMissions||[];
+ data.archivedMissions.push(m);
+ data.missions=data.missions.filter(x=>x.id!==id);
+ if(editingMissionId===id)cancelMissionForm();
+ save();
+}
+function stepMission(id,delta){
+ const m=data.missions.find(x=>x.id===id);
+ if(!m)return;
+ const todayCfg=missionConfigAt(m,localIsoDate());
+ const pk=currentPeriodKey(todayCfg.cadence);
+ const periodCfg=missionConfigAt(m,pk);
+ const target=periodCfg.cadence==='daily'?1:Math.max(1,Number(periodCfg.targetPerPeriod)||1);
+ const fullXp=Math.max(1,Math.floor(Number(periodCfg.xpPerPeriod)||1));
+ let log=getMissionLog(id,pk);
+ if(!log){
+  log={id:makeId(),missionId:id,periodKey:pk,count:0,awardedXp:0,targetSnapshot:target,cadenceSnapshot:periodCfg.cadence};
+  data.missionLogs.push(log);
+ }
+ const nextCount=Math.max(0,Math.min(target,log.count+delta));
+ if(nextCount===log.count)return;
+ const nextAwarded=expectedMissionXp(nextCount,target,fullXp);
+ const xpDelta=nextAwarded-log.awardedXp;
+ log.count=nextCount;
+ log.awardedXp=nextAwarded;
+ const prevLevel=levelInfo(data.xp).level;
+ data.xp=Math.max(0,data.xp+xpDelta);
+ if(!data.xpByDate||typeof data.xpByDate!=='object')data.xpByDate={};
+ const todayKey=localIsoDate();
+ data.xpByDate[todayKey]=Math.max(0,(Number(data.xpByDate[todayKey])||0)+xpDelta);
+ const newLevel=levelInfo(data.xp).level;
+ save();
+ if(xpDelta>0){
+  pulseXp();
+  if(newLevel>prevLevel){
+   playFeedback('levelup');
+   showToast(`LEVEL UP · Level ${newLevel} (+${xpDelta} XP)`,true);
+  }else if(nextCount>=target){
+   playFeedback('complete');
+   showToast(`Done! +${xpDelta} XP`,true);
+  }else{
+   playFeedback('tap');
+   showToast(`+${xpDelta} XP · ${nextCount}/${target} done`);
+  }
+ }else if(xpDelta<0){
+  playFeedback('tap');
+  showToast(`Undone (${xpDelta} XP)`);
+ }
+}
+
+function fillSkillSelect(){let s=document.getElementById('mileSkill');s.innerHTML='<option value="">General / not linked</option>'+data.skills.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}
+function suggestMilestoneXp(){
+ if(editingMilestoneId)return;
+ const cls=document.getElementById('mileClass').value;
+ if(SUGGESTED_XP[cls]!==undefined){
+  document.getElementById('mileXp').value=String(SUGGESTED_XP[cls]);
+ }
+}
+function openNewMilestoneForm(){
+ editingMilestoneId=null;
+ cancelVerifyMilestone();
+ fillSkillSelect();
+ document.getElementById('milestoneFormTitle').textContent='New milestone';
+ document.getElementById('mileSaveBtn').textContent='Save milestone';
+ document.getElementById('mileName').value='';
+ document.getElementById('mileEvidence').value='';
+ document.getElementById('mileSkill').value='';
+ document.getElementById('mileClass').value='C';
+ document.getElementById('mileXp').value=String(SUGGESTED_XP.C);
+ document.getElementById('mileSource').value='';
+ document.getElementById('mileResult').value='';
+ showForm('milestoneForm');
+ document.getElementById('milestoneForm').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function editMilestone(id){
+ const m=data.milestones.find(x=>x.id===id);
+ if(!m||m.done)return;
+ editingMilestoneId=id;
+ cancelVerifyMilestone();
+ fillSkillSelect();
+ document.getElementById('milestoneFormTitle').textContent='Edit milestone';
+ document.getElementById('mileSaveBtn').textContent='Update milestone';
+ document.getElementById('mileName').value=m.name||'';
+ document.getElementById('mileEvidence').value=m.requirement||'';
+ document.getElementById('mileSkill').value=m.skillId||'';
+ document.getElementById('mileClass').value=m.evidenceClass||'C';
+ document.getElementById('mileXp').value=String(m.xp??100);
+ document.getElementById('mileSource').value=m.source||'';
+ document.getElementById('mileResult').value=m.result||'';
+ showForm('milestoneForm');
+ document.getElementById('milestoneForm').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function cancelMilestoneForm(){
+ editingMilestoneId=null;
+ hideForm('milestoneForm');
+}
+function saveMilestone(){
+ const name=document.getElementById('mileName').value.trim();
+ if(!name)return alert('Enter a milestone.');
+ const skillId=document.getElementById('mileSkill').value;
+ const requirement=document.getElementById('mileEvidence').value.trim();
+ const evidenceClass=document.getElementById('mileClass').value;
+ const xpVal=Math.max(0,Math.floor(Number(document.getElementById('mileXp').value)||0));
+ const source=document.getElementById('mileSource').value.trim();
+ const result=document.getElementById('mileResult').value.trim();
+ if(editingMilestoneId){
+  const m=data.milestones.find(x=>x.id===editingMilestoneId&&!x.done);
+  if(m){m.name=name;m.skillId=skillId;m.requirement=requirement;m.evidenceClass=evidenceClass;m.xp=xpVal;m.source=source;m.result=result;}
+ }else{
+  data.milestones.push({id:makeId(),name,skillId,requirement,evidenceClass,xp:xpVal,source,result,done:false,date:''});
+ }
+ editingMilestoneId=null;
+ document.getElementById('mileName').value='';
+ document.getElementById('mileEvidence').value='';
+ document.getElementById('mileSkill').value='';
+ document.getElementById('mileClass').value='C';
+ document.getElementById('mileXp').value=String(SUGGESTED_XP.C);
+ document.getElementById('mileSource').value='';
+ document.getElementById('mileResult').value='';
+ hideForm('milestoneForm');
+ save();
+}
+function completeMilestone(id){
+ let m=data.milestones.find(x=>x.id===id);
+ if(!m||m.done)return;
+ if(data.transactions.some(t=>t.milestoneId===id)){
+  alert('XP for this milestone has already been recorded.');
+  return;
+ }
+ hideForm('milestoneForm');
+ editingMilestoneId=null;
+ verifyingMilestoneId=id;
+ document.getElementById('verifySummary').innerHTML=`<b>${esc(m.name)}</b> · Class ${esc(m.evidenceClass)} · <b>+${esc(m.xp)} XP</b>`;
+ document.getElementById('verifyResult').value=m.result||'';
+ document.getElementById('verifySource').value=m.source||'';
+ document.getElementById('verifyNote').value='';
+ showForm('verifyMilestoneForm');
+ document.getElementById('verifyMilestoneForm').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function cancelVerifyMilestone(){
+ verifyingMilestoneId=null;
+ hideForm('verifyMilestoneForm');
+}
+function confirmCompleteMilestone(){
+ if(!verifyingMilestoneId)return;
+ const id=verifyingMilestoneId;
+ let m=data.milestones.find(x=>x.id===id);
+ if(!m||m.done){cancelVerifyMilestone();return;}
+ if(data.transactions.some(t=>t.milestoneId===id)){
+  alert('XP for this milestone has already been recorded.');
+  cancelVerifyMilestone();
+  return;
+ }
+ const result=document.getElementById('verifyResult').value.trim();
+ const source=document.getElementById('verifySource').value.trim();
+ const note=document.getElementById('verifyNote').value.trim();
+ const now=new Date();
+ const isoDate=now.toISOString().slice(0,10);
+ const displayDate=now.toLocaleDateString('vi-VN');
+ const awardXp=Math.max(0,Math.floor(Number(m.xp)||0));
+ m.done=true;
+ m.date=displayDate;
+ m.isoDate=isoDate;
+ m.result=result;
+ m.source=source;
+ m.note=note;
+ const prevLevel=levelInfo(data.xp).level;
+ data.xp+=awardXp;
+ if(!data.xpByDate||typeof data.xpByDate!=='object')data.xpByDate={};
+ const todayKey=localIsoDate();
+ data.xpByDate[todayKey]=Math.max(0,(Number(data.xpByDate[todayKey])||0)+awardXp);
+ const newLevel=levelInfo(data.xp).level;
+ data.achievements.push({milestoneId:m.id,skillId:m.skillId||'',name:m.name,date:displayDate,isoDate,xp:awardXp,evidenceClass:m.evidenceClass,skill:skillName(m.skillId),requirement:m.requirement,result,source,note});
+ data.transactions.push({milestoneId:id,xp:awardXp,date:displayDate,isoDate});
+ verifyingMilestoneId=null;
+ hideForm('verifyMilestoneForm');
+ save();
+ pulseXp();
+ if(newLevel>prevLevel){
+  playFeedback('levelup');
+  showToast(`LEVEL UP · Level ${newLevel} (+${awardXp} XP)`,true);
+ }else{
+  playFeedback('complete');
+  showToast(`Milestone verified · +${awardXp} XP`,true);
+ }
+}
+function deleteMilestone(id){
+ const m=data.milestones.find(x=>x.id===id);
+ if(!m)return;
+ if(m.done){
+  const tx=data.transactions.find(t=>t.milestoneId===id);
+  const ach=data.achievements.find(a=>a.milestoneId===id);
+  const refund=Math.max(0,Math.floor(Number(tx?.xp??ach?.xp??m.xp)||0));
+  if(!confirm(`Delete completed milestone "${m.name}" and subtract ${refund} XP?`))return;
+  data.xp=Math.max(0,data.xp-refund);
+  data.milestones=data.milestones.filter(x=>x.id!==id);
+  data.achievements=data.achievements.filter(a=>a.milestoneId!==id);
+  data.transactions=data.transactions.filter(t=>t.milestoneId!==id);
+  save();
+  return;
+ }
+ if(confirm('Delete this milestone?')){
+  data.milestones=data.milestones.filter(x=>x.id!==id);
+  if(editingMilestoneId===id)cancelMilestoneForm();
+  if(verifyingMilestoneId===id)cancelVerifyMilestone();
+  save();
+ }
+}
+function deleteAchievement(idx){
+ const a=data.achievements[idx];
+ if(!a)return;
+ const mid=a.milestoneId||'';
+ const tx=mid?data.transactions.find(t=>t.milestoneId===mid):null;
+ const refund=Math.max(0,Math.floor(Number(tx?.xp??a.xp)||0));
+ if(!confirm(`Delete record "${a.name}" and subtract ${refund} XP?`))return;
+ data.xp=Math.max(0,data.xp-refund);
+ if(mid){
+  data.achievements=data.achievements.filter(x=>x.milestoneId!==mid);
+  data.milestones=data.milestones.filter(m=>m.id!==mid);
+  data.transactions=data.transactions.filter(t=>t.milestoneId!==mid);
+ }else{
+  data.achievements.splice(idx,1);
+ }
+ save();
+}
+function saveProfile(){data.profile=document.getElementById('settingName').value.trim()||'My Profile';save();alert('Profile saved.')}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='fieldnote-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)}
+function importData(e){
+ let f=e.target.files[0];
+ if(!f)return;
+ let r=new FileReader();
+ r.onload=()=>{
+  try{
+   let d=JSON.parse(r.result);
+   if(!d||typeof d!=='object'||!Array.isArray(d.skills)||!Array.isArray(d.milestones))throw Error('Invalid structure');
+   data=normalizeData(d);
+   save();
+   alert('Backup imported.');
+  }catch(err){
+   alert('Invalid backup file.');
+  }
+ };
+ r.readAsText(f);
+ e.target.value='';
+}
+function resetData(){if(confirm('This permanently clears all data saved by this app in this browser. Export a backup first if needed.')){data=normalizeData(cloneDefaults());save()}}
+
+// PWA install prompt & offline service worker (runs only over http/https)
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',(e)=>{
+ e.preventDefault();
+ deferredPrompt=e;
+ document.getElementById('installCard').style.display='block';
+});
+window.addEventListener('appinstalled',()=>{
+ deferredPrompt=null;
+ document.getElementById('installCard').style.display='none';
+});
+async function installApp(){
+ if(!deferredPrompt)return;
+ deferredPrompt.prompt();
+ await deferredPrompt.userChoice;
+ deferredPrompt=null;
+ document.getElementById('installCard').style.display='none';
+}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+ });
+}
+
+// Tactile feedback: toast, XP pulse, Web Audio chimes, Android vibration
+let audioCtx=null;
+let toastTimer=null;
+function showToast(msg,isGold){
+ const el=document.getElementById('toast');
+ if(!el)return;
+ el.textContent=msg;
+ el.classList.toggle('gold',!!isGold);
+ el.classList.add('show');
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>el.classList.remove('show'),2400);
+}
+function pulseXp(){
+ const xpEl=document.getElementById('totalXp');
+ const barEl=document.getElementById('xpBarWrap');
+ if(xpEl){xpEl.classList.remove('pop');void xpEl.offsetWidth;xpEl.classList.add('pop');}
+ if(barEl){barEl.classList.add('pulse');setTimeout(()=>barEl.classList.remove('pulse'),500);}
+}
+function playTone(freq,startOffset,dur,gainPeak){
+ try{
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return;
+  if(!audioCtx)audioCtx=new Ctx();
+  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+  const t=audioCtx.currentTime+startOffset;
+  const osc=audioCtx.createOscillator();
+  const gain=audioCtx.createGain();
+  osc.type='triangle';
+  osc.frequency.setValueAtTime(freq,t);
+  gain.gain.setValueAtTime(0.0001,t);
+  gain.gain.exponentialRampToValueAtTime(gainPeak,t+0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(t);
+  osc.stop(t+dur+0.02);
+ }catch(e){}
+}
+function playFeedback(kind){
+ const prefs=data.prefs||{sound:true,vibrate:true};
+ if(prefs.sound!==false){
+  if(kind==='levelup'){
+   playTone(523.25,0,0.18,0.09);
+   playTone(659.25,0.1,0.18,0.09);
+   playTone(783.99,0.2,0.28,0.11);
+  }else if(kind==='complete'){
+   playTone(523.25,0,0.14,0.08);
+   playTone(659.25,0.08,0.22,0.09);
+  }else{
+   playTone(440,0,0.09,0.06);
+  }
+ }
+ if(prefs.vibrate!==false&&typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'){
+  try{
+   if(kind==='levelup')navigator.vibrate([30,50,30,50,60]);
+   else if(kind==='complete')navigator.vibrate([20,40,30]);
+   else navigator.vibrate(18);
+  }catch(e){}
+ }
+}
+function saveFeedbackSettings(){
+ data.prefs={
+  sound:document.getElementById('settingSound').checked,
+  vibrate:document.getElementById('settingVibrate').checked
+ };
+ save();
+}
+function testFeedback(){
+ playFeedback('complete');
+ showToast('Sound & vibration ready',true);
+}
+
+render();
+</script>
+</body>
+</html>
